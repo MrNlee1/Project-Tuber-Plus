@@ -2,7 +2,7 @@
 Không đọc được file. File có thể đã bị xóa, đổi chỗ, hoặc trình duyệt không hỗ trợ định dạng này.
 0:00 / 0:00"
 ĐẠT  T14 Bộ nhớ trình duyệt đầy: vẫn phát và lưu được lên máy chủ — 4 lỗi trong console
-ĐẠT  T12 Mất mạng khi đang phát: báo lỗi rõ ràng, không đứng im — 40 s, cắt mạng ở giây 0.9
+ĐẠT  T12 Mất mạng khi đang phát: báo lỗi rõ ràng, không đứng im — 40 s, cắt mạng ở giây 0.8
 ĐẠT  T12 Có mạng lại, bấm Thử lại: phát tiếp từ chỗ dở — 11.9 → 11.9 s
 ĐẠT  T12 Mất hẳn mạng rồi mở video khác: có thông báo và nút Thử lại, có mạng thì chạy
 Tổng: 5/5

@@ -3,11 +3,13 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 
 import '../app_state.dart';
 import '../local_files.dart';
 import '../local_media.dart';
 import '../models.dart';
+import 'controls.dart';
 import 'play_panel.dart';
 import 'stage.dart';
 
@@ -22,7 +24,6 @@ class PlayerBox extends StatefulWidget {
 class _PlayerBoxState extends State<PlayerBox> {
   bool show = true;
   Timer? hide;
-  double? drag;
   final focus = FocusNode();
   @override
   void initState() { super.initState(); poke(); }
@@ -42,6 +43,8 @@ class _PlayerBoxState extends State<PlayerBox> {
     else if (k == LogicalKeyboardKey.arrowLeft) { player.seekBy(-5); }
     else if (k == LogicalKeyboardKey.arrowRight) { player.seekBy(5); }
     else if (k == LogicalKeyboardKey.keyF) { player.setFullscreen(!player.fullscreen); }
+    else if (k == LogicalKeyboardKey.keyT && !player.fullscreen && !widget.compact) { toggleTheater(); }
+    else if (k == LogicalKeyboardKey.keyI && !player.fullscreen && !widget.compact) { context.canPop() ? context.pop() : context.go('/'); }
     else if (k == LogicalKeyboardKey.keyM) { player.toggleMute(); }
     else if (k == LogicalKeyboardKey.keyC) { if (!player.toggleSubtitle()) notice('Video này không có phụ đề'); }
     else if (k == LogicalKeyboardKey.escape && player.fullscreen) { player.setFullscreen(false); }
@@ -49,8 +52,6 @@ class _PlayerBoxState extends State<PlayerBox> {
     poke();
     return KeyEventResult.handled;
   }
-
-  Widget _btn(IconData i, String tip, VoidCallback f, {double size = 24}) => IconButton(onPressed: () { f(); poke(); }, tooltip: tip, icon: Icon(i, color: Colors.white, size: size));
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(listenable: Listenable.merge([player, queue]), builder: (context, _) {
@@ -71,41 +72,7 @@ class _PlayerBoxState extends State<PlayerBox> {
           AnimatedOpacity(duration: const Duration(milliseconds: 180), opacity: visible ? 1 : 0, child: IgnorePointer(ignoring: !visible, child: Align(alignment: Alignment.bottomCenter, child: Container(
             decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [Colors.black87, Colors.transparent])),
             padding: const EdgeInsets.fromLTRB(8, 24, 8, 4),
-            child: LayoutBuilder(builder: (context, b) => Column(mainAxisSize: MainAxisSize.min, children: [
-              ValueListenableBuilder(valueListenable: player.position, builder: (_, p, _) {
-                final max = s.duration.inMilliseconds.toDouble();
-                return SizedBox(height: 24, child: SliderTheme(data: SliderTheme.of(context).copyWith(trackHeight: 3, thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6), inactiveTrackColor: Colors.white30),
-                    child: Slider(semanticFormatterCallback: (x) => fmtDuration(x / 1000), value: (drag ?? p.inMilliseconds.toDouble()).clamp(0, max), max: max <= 0 ? 1 : max, onChanged: max <= 0 ? null : (x) { setState(() => drag = x); poke(); }, onChangeEnd: (x) { drag = null; player.seek(Duration(milliseconds: x.round())); })));
-              }),
-              IconButtonTheme(data: IconButtonThemeData(style: IconButton.styleFrom(minimumSize: Size.square(b.maxWidth < 460 ? 40 : 48), padding: EdgeInsets.zero, tapTargetSize: b.maxWidth < 460 ? MaterialTapTargetSize.shrinkWrap : null)), child: Row(children: [
-                _btn(s.ended ? Icons.replay : s.playing ? Icons.pause : Icons.play_arrow, s.playing ? 'Tạm dừng' : 'Phát', s.ended ? player.replay : player.toggle, size: 28),
-                if (!widget.compact) ...[
-                  if (queue.items.isNotEmpty && b.maxWidth > 560) ...[_btn(Icons.skip_previous, 'Bài trước', queue.prev), _btn(Icons.skip_next, 'Bài sau', queue.next)],
-                  _btn(player.muted ? Icons.volume_off : Icons.volume_up, player.muted ? 'Bật tiếng' : 'Tắt tiếng', player.toggleMute),
-                  if (b.maxWidth > 620) SizedBox(width: 90, child: SliderTheme(data: SliderTheme.of(context).copyWith(trackHeight: 3, thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 5), inactiveTrackColor: Colors.white30, activeTrackColor: Colors.white, thumbColor: Colors.white), child: Slider(value: player.muted ? 0 : player.volume, onChanged: player.setVolume))),
-                ],
-                ValueListenableBuilder(valueListenable: player.position, builder: (_, p, _) => Text('${fmtDuration(p.inMilliseconds / 1000)} / ${fmtDuration(s.duration.inMilliseconds / 1000)}', style: const TextStyle(color: Colors.white, fontSize: 13))),
-                const Spacer(),
-                if (!widget.compact) ...[
-                  PopupMenuButton<void>(tooltip: 'Phụ đề', icon: Icon(player.subtitle == null ? Icons.closed_caption_off : Icons.closed_caption, color: Colors.white), itemBuilder: (_) => [
-                    if (v.subtitles.isEmpty) const PopupMenuItem(enabled: false, child: Text('Video này không có phụ đề')) else PopupMenuItem(onTap: () => player.setSubtitle(null), child: Text('Tắt phụ đề${player.subtitle == null ? ' ✓' : ''}')),
-                    for (final x in v.subtitles) PopupMenuItem(onTap: () => player.setSubtitle(x), child: Text('${x.label} · ${x.origin}${player.subtitle?.url == x.url ? ' ✓' : ''}')),
-                    PopupMenuItem(onTap: () => addSubtitle(v), child: const Text('Thêm file phụ đề (.srt, .vtt)')),
-                  ]),
-                  if (b.maxWidth >= 460) PopupMenuButton<double>(tooltip: 'Tốc độ', icon: const Icon(Icons.speed, color: Colors.white), initialValue: player.rate, onSelected: player.setRate, itemBuilder: (_) => [for (final r in [.5, .75, 1.0, 1.25, 1.5, 2.0]) PopupMenuItem(value: r, child: Text(r == 1 ? 'Bình thường' : '${r}x'))]),
-                  PopupMenuButton<String>(tooltip: 'Chất lượng', icon: const Icon(Icons.settings, color: Colors.white), initialValue: player.quality ?? 'auto', onSelected: (q) => player.setQuality(q == 'auto' ? null : q), itemBuilder: (_) => [
-                    const PopupMenuItem(value: 'auto', child: Text('Tự động')),
-                    for (final r in v.renditions) PopupMenuItem(value: r.name, child: Text(r.name)),
-                    if (b.maxWidth < 460) ...[
-                      const PopupMenuDivider(),
-                      for (final r in [.5, 1.0, 1.25, 1.5, 2.0]) PopupMenuItem(onTap: () => player.setRate(r), child: Text('Tốc độ ${r}x${player.rate == r ? ' ✓' : ''}')),
-                    ],
-                  ]),
-                ],
-                if (player.engine.supportsPip) _btn(Icons.picture_in_picture_alt, player.pip ? 'Thoát Picture-in-Picture' : 'Picture-in-Picture', () => player.engine.togglePip().catchError((Object _) {})),
-                if (!widget.compact) _btn(player.fullscreen ? Icons.fullscreen_exit : Icons.fullscreen, player.fullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình', () => player.setFullscreen(!player.fullscreen)),
-              ])),
-            ])),
+            child: ControlBar(compact: widget.compact, onUse: poke),
           )))),
         ]))));
       });

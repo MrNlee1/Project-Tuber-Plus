@@ -18,3 +18,12 @@
 **Giám sát**: `/health` kiểm tra database và Redis, trả 503 khi lỗi. Lỗi ghi ra stderr. Chưa có bảng số liệu hay cảnh báo.
 
 **Sao lưu**: `pg_dump` hằng ngày và sao lưu volume `media` (hoặc bật versioning của S3).
+
+## Chia sẻ từ máy cá nhân để người thân thử
+
+1. Build một lần sau mỗi lần sửa mã: `.\deploy\build-chia-se.ps1`.
+2. Kiểm tại máy: `node deploy/chia-se.mjs --thu`, mở link in ra.
+3. Mở ra internet: cần `cloudflared.exe` của Cloudflare, đặt đường dẫn vào biến `CLOUDFLARED`, rồi chạy `node deploy/chia-se.mjs`. Gửi nguyên link in ra, gồm cả mã.
+4. Tắt chương trình là link ngừng. Xóa `backend/.data/ma-chia-se.txt` để đổi mã.
+
+Người có link dùng chung dữ liệu với máy này: thấy video công khai, đăng ký tài khoản, tải video lên. Đừng đăng link nơi công cộng.

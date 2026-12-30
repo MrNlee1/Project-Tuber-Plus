@@ -9,6 +9,7 @@ import 'player/create.dart';
 import 'player/player.dart';
 import 'player/youtube_engine.dart';
 import 'up_next.dart';
+import 'ui/play_panel.dart';
 import 'ui/account.dart';
 import 'ui/dom.dart';
 import 'ui/ktv.dart';
@@ -92,7 +93,7 @@ Future<void> main(List<String> args) async {
   wire();
   player.subLang = await api.store.read('subLang');
   // Nạp dữ liệu trên máy trước khi hỏi máy chủ, để mất mạng vẫn dùng được.
-  await Future.wait([loadTheme(), loadAutoNext(), loadSearches(), local.restore(), queue.restore()]);
+  await Future.wait([loadTheme(), loadAutoNext(), loadTheater(), loadSearches(), local.restore(), queue.restore()]);
   await Future.any([api.restore(), Future<void>.delayed(const Duration(seconds: 3))]);
   runApp(TuberApp(initial: args.where((a) => a.startsWith('/')).firstOrNull ?? '/'));
 }

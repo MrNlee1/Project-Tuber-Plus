@@ -57,7 +57,13 @@
 ## Kỹ thuật
 
 - Đăng xuất một thiết bị từ xa có hiệu lực ngay ở yêu cầu kế tiếp của thiết bị đó.
-- Cửa sổ nổi cho YouTube cần trình duyệt có Document Picture-in-Picture (Chrome, Edge trên máy tính) và phải bấm nút; trình duyệt không cho trang web tự mở khi đổi tab. Lúc chuyển qua lại, video tải lại và tiếp từ đúng vị trí, nên YouTube có thể chèn quảng cáo của họ.
+- Cửa sổ nổi cho YouTube cần trình duyệt có Document Picture-in-Picture (Chrome, Edge trên máy tính) và phải bấm nút để mở; trình duyệt không cho trang web tự mở khi đổi tab. Điện thoại không có.
+- Cửa sổ nổi YouTube tự phát hình ngay khi mở, nhưng trình duyệt thường chỉ cho tự phát khi tắt tiếng. Lúc đó có thanh "Bấm vào đây để bật tiếng" dưới khung hình; bấm một lần. Đóng cửa sổ thì trang tự phát tiếp, có tiếng.
+- Chất lượng video YouTube chỉ đổi được trong bánh răng của khung YouTube. Tua, tốc độ, phụ đề, âm lượng dùng được ở thanh nút của ứng dụng.
+- Danh sách kết hợp không có video ngắn. Mở một video ngắn ở trang xem mà kênh đó không có video dài liên quan thì hết video sẽ dừng.
+- Link chia sẻ từ máy cá nhân (`deploy/chia-se.mjs`): máy phải bật; địa chỉ đổi mỗi lần chạy lại; mọi người dùng chung hạn mức tìm YouTube 100 lượt mỗi ngày. Mới thử trên trình duyệt giả lập điện thoại, chưa thử điện thoại thật.
+- iPhone: nút Toàn màn hình của ứng dụng có thể không phóng được khung YouTube; dùng nút trong khung. Video có thể cần chạm một lần mới có tiếng.
+- Cửa sổ nổi YouTube: lúc chuyển qua lại, video tải lại và tiếp từ đúng vị trí, nên YouTube có thể chèn quảng cáo của họ.
 - Trên trình duyệt máy tính, sang tab khác thì video trong kho vẫn phát tiếp. Trên điện thoại và ứng dụng cài đặt, nội dung không có quyền phát nền vẫn dừng.
 - Bộ nhớ trình duyệt đầy: thay đổi vẫn gửi lên máy chủ, nhưng phần chưa gửi mất khi đóng trang. Ứng dụng có báo.
 

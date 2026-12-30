@@ -1,1 +1,1 @@
-ĐẠT  18 vòng mở, thu nhỏ, đổi nguồn, đóng: không còn phiên sót, bộ nhớ không tăng đều — 31.7 MB, 343 nút, 151 listener → 33.5 MB, 349 nút, 153 listener → 34.2 MB, 353 nút, 155 listener
+ĐẠT  18 vòng mở, thu nhỏ, đổi nguồn, đóng: không còn phiên sót, bộ nhớ không tăng đều — 32.3 MB, 341 nút, 152 listener → 33.9 MB, 347 nút, 154 listener → 34.5 MB, 353 nút, 156 listener

@@ -3,8 +3,11 @@ import 'package:flutter/material.dart';
 /// Tên và địa chỉ máy chủ nằm ở một chỗ để đổi dễ dàng.
 abstract final class Brand {
   static const name = 'TuBer Plus';
-  static const apiBase = String.fromEnvironment('API_BASE', defaultValue: 'http://localhost:8080');
-  static const webBase = String.fromEnvironment('WEB_BASE', defaultValue: 'http://localhost:5173');
+  /// API_BASE bắt đầu bằng / (ví dụ /api): dùng chính địa chỉ đang mở, để một link chạy được ở mọi máy và điện thoại.
+  static const _api = String.fromEnvironment('API_BASE', defaultValue: 'http://localhost:8080');
+  static final apiBase = _api.startsWith('/') ? '${Uri.base.origin}$_api' : _api;
+  static const _web = String.fromEnvironment('WEB_BASE', defaultValue: 'http://localhost:5173');
+  static final webBase = _api.startsWith('/') ? Uri.base.origin : _web;
   static String shareLink(String id) => '$webBase/#/watch/$id';
 }
 

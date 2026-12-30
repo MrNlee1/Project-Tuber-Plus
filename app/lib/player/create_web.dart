@@ -47,7 +47,14 @@ class WebEngine extends Engine {
     act('play', play);
     // Trình duyệt hỗ trợ sẽ tự gọi khi người dùng sang tab khác trong lúc video đang phát.
     act('enterpictureinpicture', () { if (_info != null && _el.videoWidth > 0) _el.requestPictureInPicture().toDart.ignore(); });
-    for (final e in ['enterpictureinpicture', 'leavepictureinpicture']) { _el.addEventListener(e, ((web.Event _) => onFloat?.call()).toJS); }
+    _el.addEventListener('enterpictureinpicture', ((web.Event _) => onFloat?.call()).toJS);
+    // Bấm X ở cửa sổ nổi thì trình duyệt dừng video ngay lúc đó; phát tiếp trong trang. Người xem đã tự dừng từ trước thì để yên.
+    _el.addEventListener('pause', ((web.Event _) { _pausedAt = DateTime.now(); }).toJS);
+    _el.addEventListener('leavepictureinpicture', ((web.Event _) {
+      final at = DateTime.now(), was = !_el.paused;
+      Timer(const Duration(milliseconds: 150), () { if (_info != null && _el.paused && !_el.ended && (was || at.difference(_pausedAt).inMilliseconds < 500)) play(); });
+      onFloat?.call();
+    }).toJS);
     act('pause', pause);
     act('seekbackward', () => _el.currentTime -= 10);
     act('seekforward', () => _el.currentTime += 10);
@@ -59,6 +66,7 @@ class WebEngine extends Engine {
   MediaInfo? _info;
   String? _error;
   bool _moving = false;
+  DateTime _pausedAt = DateTime(0);
 
   Duration _d(num s) => s.isFinite ? Duration(milliseconds: (s * 1000).round()) : Duration.zero;
   void _emit() {

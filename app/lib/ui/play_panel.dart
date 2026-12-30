@@ -3,30 +3,59 @@ import 'package:go_router/go_router.dart';
 
 import '../app_state.dart';
 import '../models.dart';
+import '../up_next.dart';
 import 'local.dart';
 import 'now.dart';
 import 'widgets.dart';
 
+/// Chế độ rạp chiếu phim: khung hình rộng hết trang, phần còn lại nằm dưới. Nhớ cho lần sau trên máy này.
+final theater = ValueNotifier(false);
+void toggleTheater() { theater.value = !theater.value; api.store.write('theater', theater.value ? 'on' : 'off').ignore(); }
+Future<void> loadTheater() async => theater.value = await api.store.read('theater') == 'on';
+
 /// Bố cục trang phát: màn hình rộng là hai cột (khung hình và danh sách phát), hẹp thì khung hình ghim ở trên.
-class PlayLayout extends StatelessWidget {
-  const PlayLayout({super.key, required this.frame, required this.info, required this.related});
+class PlayLayout extends StatefulWidget {
+  const PlayLayout({super.key, required this.frame, required this.info, required this.related, this.bar});
   final Widget frame, info, related;
+
+  /// Thanh điều khiển dưới khung hình, chỉ dùng cho YouTube.
+  final Widget? bar;
   @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (context, b) {
+  State<PlayLayout> createState() => _PlayLayoutState();
+}
+
+class _PlayLayoutState extends State<PlayLayout> {
+  final _key = GlobalKey(); // đổi bố cục thì dời khung hình, không dựng lại
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(valueListenable: theater, builder: (context, cinema, _) => LayoutBuilder(builder: (context, b) {
+        final frame = KeyedSubtree(key: _key, child: widget.frame), bar = widget.bar, info = widget.info, related = widget.related;
         if (b.maxWidth < 1000) {
           return Column(children: [
             ConstrainedBox(constraints: BoxConstraints(maxHeight: b.maxHeight * .6), child: frame),
+            ?bar,
             Expanded(child: ListView(padding: const EdgeInsets.all(12), children: [info, const SizedBox(height: 16), const MixPanel(maxHeight: 380), related])),
           ]);
         }
+        final extra = bar == null ? 0.0 : 76.0, side = (b.maxWidth * .28).clamp(340.0, 440.0);
+        if (cinema) {
+          final h = (b.maxWidth * 9 / 16).clamp(260.0, (b.maxHeight - extra - 70).clamp(260.0, 2400.0));
+          return SingleChildScrollView(child: Column(children: [
+            ColoredBox(color: Colors.black, child: SizedBox(width: double.infinity, height: h, child: Center(child: SizedBox(width: h * 16 / 9, height: h, child: frame)))),
+            ?bar,
+            Padding(padding: const EdgeInsets.all(16), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(child: info), const SizedBox(width: 16),
+              SizedBox(width: side, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const MixPanel(maxHeight: 480), related])),
+            ])),
+          ]));
+        }
         // Khung hình không cao quá để tên video và các nút luôn nằm trong màn hình đầu tiên.
-        final side = (b.maxWidth * .28).clamp(340.0, 440.0), most = (b.maxHeight - 130).clamp(260.0, 2000.0), w = (b.maxWidth - side - 48).clamp(0.0, most * 16 / 9);
+        final most = (b.maxHeight - 130 - extra).clamp(260.0, 2000.0), w = (b.maxWidth - side - 48).clamp(0.0, most * 16 / 9);
         return SingleChildScrollView(padding: const EdgeInsets.all(16), child: Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SizedBox(width: w, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [ClipRRect(borderRadius: BorderRadius.circular(12), child: frame), const SizedBox(height: 12), info])),
+          SizedBox(width: w, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [ClipRRect(borderRadius: BorderRadius.circular(12), child: Column(children: [frame, ?bar])), const SizedBox(height: 12), info])),
           const SizedBox(width: 16),
-          SizedBox(width: side, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [MixPanel(maxHeight: w * 9 / 16), related])),
+          SizedBox(width: side, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [MixPanel(maxHeight: w * 9 / 16 + extra), related])),
         ]));
-      });
+      }));
 }
 
 /// Danh sách đang phát: hàng đợi nếu có, không thì danh sách kết hợp ghép từ video liên quan.
@@ -56,7 +85,7 @@ class _MixPanelState extends State<MixPanel> {
         final v = player.video, s = Theme.of(context).colorScheme, q = queue.active;
         if (v == null) return const SizedBox.shrink();
         final before = q ? const <Video>[] : upNext.trail, items = q ? [for (final x in queue.items) x.v] : [...before, v, ...upNext.upcoming], on = q ? queue.index : before.length;
-        if (items.length < 2) return const UpNextRow();
+        if (items.length < 2 || !q && isShort(v)) return const UpNextRow();
         if (hidden) return Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: () => setState(() => hidden = false), icon: const Icon(Icons.playlist_play), label: const Text('Hiện danh sách phát')));
         _follow(v.id, on);
         return Container(

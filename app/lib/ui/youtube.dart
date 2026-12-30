@@ -6,6 +6,7 @@ import '../app_state.dart';
 import '../models.dart';
 import '../player/youtube_engine.dart';
 
+import 'controls.dart';
 import 'now.dart';
 import 'pages.dart';
 import 'play_panel.dart';
@@ -71,6 +72,7 @@ class _YouTubePageState extends State<YouTubePage> {
         return PlayLayout(
           frame: AspectRatio(aspectRatio: 16 / 9, child: !canEmbed ? const Message(Icons.open_in_new, 'Bản Windows mở video YouTube trong trình duyệt hoặc ứng dụng YouTube.')
               : live && player.state.error != null ? Message(Icons.videocam_off_outlined, player.state.error!) : const StageAnchor()),
+          bar: live && canEmbed ? const YouTubeBar() : null,
           info: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 12, children: [
             if (title != null) Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, height: 1.3)),
             SizedBox(width: double.infinity, child: Wrap(alignment: WrapAlignment.spaceBetween, spacing: 16, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [

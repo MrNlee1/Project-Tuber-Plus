@@ -48,6 +48,11 @@ abstract class Engine {
   bool get floating => false;
   Future<void> togglePip();
   Future<void> setFullscreen(bool on);
+  /// Phụ đề do trình phát tự quản lý (YouTube).
+  bool get captions => false;
+  Future<void> toggleCaptions() async {}
+  /// Phóng to khung hình ngay trong trang (YouTube). false: không hỗ trợ.
+  bool expand() => false;
   Future<void> close();
   Widget view(BoxFit fit);
 }

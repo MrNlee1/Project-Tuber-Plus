@@ -4,7 +4,7 @@ process.env.JWT_SECRET = 'x'.repeat(32); process.env.MEDIA_SECRET = 'y'.repeat(3
 const { checkMediaToken, hashPassword, mediaToken, verifyPassword } = await import('../../src/security.js');
 const { ladder, toVtt } = await import('../../src/transcode.js');
 const { searchTokens } = await import('../../src/feed.js');
-const { isoDuration, isVerticalShort, playableHere, rankRelated } = await import('../../src/youtube.js');
+const { isoDuration, isVerticalShort, looksShort, playableHere, rankRelated } = await import('../../src/youtube.js');
 
 test('mật khẩu: băm có muối, đúng/sai', async () => {
   const [a, b] = await Promise.all([hashPassword('mật-khẩu-dài'), hashPassword('mật-khẩu-dài')]);
@@ -53,4 +53,10 @@ test('YouTube: video tiếp theo phải liên quan', () => {
   const out = rankRelated(src, [v('la', 'Trộm chó và cái kết', 'B'), v('kenh', 'Hậu trường buổi diễn', 'A'), v('cung', 'Khóc Thầm - Quốc Thiên | Live Concert Skynote', 'A'), v('khac', 'Quốc Thiên hát live tại Skynote', 'C'), v('trung', 'Tìm em - Quốc Thiên | live concert skynote', 'D'), v('doc', 'Quốc Thiên Skynote', 'A', '10', true), v('motchu', 'Em trai say hi', 'E'), src]);
   assert.deepEqual(new Set(out.map((x) => x.id)), new Set(['cung', 'khac', 'kenh']));
   assert.equal(out[0].id, 'cung');
+});
+test('video ngắn không lọt vào danh sách video thường', () => {
+  const v = (id: string, duration: string, w: string, h: string, title = `Bài hát mùa xuân ${id}`) => ({ id, snippet: { title, channelId: 'A', categoryId: '10' }, contentDetails: { duration }, player: { embedWidth: w, embedHeight: h } });
+  const pool = [v('ngang', 'PT4M', '1280', '720'), v('doc', 'PT50S', '405', '720'), v('vuong', 'PT50S', '720', '720'), v('the', 'PT50S', '1280', '720', 'Hài hước #Shorts'), v('docdai', 'PT9M', '405', '720')];
+  assert.deepEqual(pool.map(looksShort), [false, true, true, true, false]);
+  assert.deepEqual(rankRelated(v('goc', 'PT40S', '405', '720', 'Bài gốc'), pool, false).map((i: any) => i.id).sort(), ['docdai', 'ngang']); // đang xem video ngắn, danh sách vẫn là video thường
 });

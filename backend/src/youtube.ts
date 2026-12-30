@@ -23,6 +23,7 @@ export class YtPopularDto {
 }
 
 export class YtRelatedDto {
+  @ApiPropertyOptional({ enum: ['video'], description: 'Chỉ lấy video thường, không có video ngắn' }) @IsOptional() @IsIn(['video']) kind?: 'video';
   @ApiProperty() @Matches(/^[\w-]{11}$/) id: string;
 }
 
@@ -41,6 +42,11 @@ export function isVerticalShort(i: any): boolean {
   const s = isoDuration(i.contentDetails?.duration ?? '');
   return s > 0 && s <= 180 && Number(i.player?.embedHeight) > Number(i.player?.embedWidth);
 }
+/** Có thể là video ngắn: dọc, vuông hoặc tự ghi #shorts. Dùng để loại khỏi danh sách video thường, nên rộng hơn isVerticalShort. */
+export function looksShort(i: any): boolean {
+  const s = isoDuration(i.contentDetails?.duration ?? ''), h = Number(i.player?.embedHeight), w = Number(i.player?.embedWidth);
+  return s > 0 && s <= 180 && (h >= w || /#\s?shorts?\b/i.test(i.snippet?.title ?? ''));
+}
 // Từ quá phổ biến trong tiêu đề, trùng nhau cũng không có nghĩa là cùng chủ đề.
 const COMMON = new Set('video videos official mv full hd 4k short shorts viral trending xuhuong youtube the a an of and to in is for on with va la cua cho trong voi khi nay mot nhung cac co khong duoc den tu o ra di lai hay nhat moi new tap phan ep vs ft feat 2024 2025 2026 2027'.split(' '));
 const words = (s: string) => s.split(/\s+/).reduce<string[]>((o, w) => o.concat(searchTokens(w)), []).filter((w) => w.length > 1 && !COMMON.has(w));
@@ -49,11 +55,11 @@ const words = (s: string) => s.split(/\s+/).reduce<string[]>((o, w) => o.concat(
  * Xếp video liên quan với `src`: trùng từ trong tiêu đề và thẻ (từ càng hiếm càng nặng), cùng kênh, cùng danh mục.
  * Chỉ giữ video cùng kênh, hoặc trùng ít nhất hai từ có nghĩa; cùng danh mục thôi thì chưa đủ. API chính thức không còn danh sách "video liên quan".
  */
-export function rankRelated(src: any, pool: any[]): any[] {
+export function rankRelated(src: any, pool: any[], short = isVerticalShort(src)): any[] {
   const bag = (i: any) => new Set([...words(i.snippet.title), ...(i.snippet.tags ?? []).slice(0, 15).flatMap(words)]);
   const key = (i: any) => searchTokens(i.snippet.title).join(' ') || i.id;
-  const want = bag(src), short = isVerticalShort(src), seen = new Set([src.id, key(src)]), df = new Map<string, number>();
-  const cands = pool.filter((i) => { const k = key(i); if (isVerticalShort(i) !== short || seen.has(i.id) || seen.has(k)) return false; seen.add(i.id); seen.add(k); return true; }).map((i) => ({ i, bag: bag(i) }));
+  const want = bag(src), seen = new Set([src.id, key(src)]), df = new Map<string, number>();
+  const cands = pool.filter((i) => { const k = key(i); if ((short ? !isVerticalShort(i) : looksShort(i)) || seen.has(i.id) || seen.has(k)) return false; seen.add(i.id); seen.add(k); return true; }).map((i) => ({ i, bag: bag(i) }));
   for (const c of cands) for (const w of c.bag) df.set(w, (df.get(w) ?? 0) + 1);
   const idf = (w: string) => Math.log(1 + (cands.length + 1) / (df.get(w) ?? 1));
   const total = [...want].reduce((n, w) => n + idf(w), 0) || 1;
@@ -110,9 +116,9 @@ export class YoutubeService {
    * Shorts theo chính YouTube: mỗi kênh có playlist Shorts riêng (UUSH…), hỏi xem video có trong đó không.
    * Mỗi video 1 đơn vị, nhớ 25 ngày. Không hỏi được thì coi là chưa xác định và không gắn nhãn Shorts.
    */
-  private async onlyShorts(items: any[]): Promise<{ shorts: any[]; unverified: number }> {
+  private async onlyShorts(items: any[], maybe = isVerticalShort): Promise<{ shorts: any[]; unverified: number }> {
     let unverified = 0;
-    const verdict = await Promise.all(items.filter(isVerticalShort).map(async (i) => {
+    const verdict = await Promise.all(items.filter(maybe).map(async (i) => {
       const key = `ytshort:${i.id}`, hit = await this.cache.redis.get(key).catch(() => null);
       if (hit) return hit === '1' ? i : null;
       try {
@@ -150,20 +156,23 @@ export class YoutubeService {
   }
 
   /** Video liên quan: video mới của cùng kênh và bảng phổ biến cùng danh mục. Tốn 4 đơn vị, không dùng lượt tìm. */
-  async related(id: string) {
+  async related(id: string, kind?: 'video') {
     if (!config.youtubeApiKey) return { enabled: false, items: [] };
-    return this.cached(['related', config.youtubeRegion, id], async () => {
+    return this.cached(['related2', config.youtubeRegion, id, kind], async () => {
       const part = `${PARTS},player`, size = { maxHeight: '720', hl: 'vi' };
       const src = (await this.call('videos', { part, id, ...size })).items[0];
       if (!src) return { enabled: true, items: [] };
+      const short = kind !== 'video' && isVerticalShort(src);
       const [mine, chart] = await Promise.all([
         this.call('playlistItems', { part: 'contentDetails', playlistId: `UU${src.snippet.channelId.slice(2)}`, maxResults: '50' }),
         this.call('videos', { part, chart: 'mostPopular', regionCode: config.youtubeRegion, videoCategoryId: src.snippet.categoryId ?? '24', maxResults: '50', ...size }).catch(() => ({ items: [] })),
       ]);
       const ids = mine.items.map((x: any) => x.contentDetails.videoId);
       const same = ids.length ? (await this.call('videos', { part, id: ids.join(','), ...size })).items : [];
-      const ranked = rankRelated(src, [...same, ...chart.items].filter((i: any) => playableHere(i, config.youtubeRegion))).slice(0, 20), short = isVerticalShort(src);
-      return { enabled: true, items: (short ? (await this.onlyShorts(ranked)).shorts : ranked).map((i: any) => toVideo(i, short)) };
+      const ranked = rankRelated(src, [...same, ...chart.items].filter((i: any) => playableHere(i, config.youtubeRegion)), short).slice(0, 20);
+      // Video từ 3 phút trở xuống có thể là video ngắn quay ngang: hỏi chính YouTube rồi bỏ ra. Không hỏi được thì giữ.
+      const shorts = (await this.onlyShorts(ranked, short ? isVerticalShort : (i) => { const s = isoDuration(i.contentDetails?.duration ?? ''); return s > 0 && s <= 180; })).shorts;
+      return { enabled: true, items: (short ? shorts : ranked.filter((i) => !shorts.includes(i))).map((i: any) => toVideo(i, short)) };
     });
   }
 
@@ -191,7 +200,7 @@ export class YoutubeController {
   constructor(private readonly s: YoutubeService) {}
   @Public() @Get('status') status() { return { enabled: !!config.youtubeApiKey }; }
   @Public() @Throttle({ default: { limit: 60 * config.rateLimitScale, ttl: 60_000 } }) @Get('popular') popular(@Query() d: YtPopularDto) { return this.s.popular(d); }
-  @Public() @Throttle({ default: { limit: 60 * config.rateLimitScale, ttl: 60_000 } }) @Get('related') related(@Query() d: YtRelatedDto) { return this.s.related(d.id); }
+  @Public() @Throttle({ default: { limit: 60 * config.rateLimitScale, ttl: 60_000 } }) @Get('related') related(@Query() d: YtRelatedDto) { return this.s.related(d.id, d.kind); }
   @Public() @Throttle({ default: { limit: 20 * config.rateLimitScale, ttl: 60_000 } }) @Get('search') search(@Query() d: YtSearchDto) { return this.s.search(d); }
 }
 

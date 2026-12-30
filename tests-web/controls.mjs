@@ -1,0 +1,47 @@
+// Thanh điều khiển, chế độ rạp, thu nhỏ, cửa sổ nổi tự phát. Chạy bằng đúng quy tắc chặn tự phát của trình duyệt thật.
+import { writeFileSync } from 'node:fs';
+process.env.AUTOPLAY = 'that';
+const { browser, btn, call, check, ctl, ok, open, results, says, shot, tap, until, video, ytState } = await import('./lib.mjs');
+const all = (await call('GET', '/youtube/popular?category=music')).items.filter((v) => v.durationS > 150), own = (await call('GET', '/feed?limit=20&kind=video')).items.sort((a, b) => b.durationS - a.durationS)[0];
+const emb = (p) => p.frames().find((x) => /youtube(-nocookie)?\.com\/embed\//.test(x.url()) && !x.parentFrame()?.url().includes('float.html'));
+const st = async (p) => (emb(p) ? ytState(emb(p)) : null);
+const wide = { viewport: { width: 1600, height: 900 } };
+// Mở trang rồi bấm thật một cái, như người dùng, để trang được phép phát có tiếng.
+const go = async (name, hash, opt = wide) => { const p = await open(name, opt); await p.mouse.click(opt.viewport.width / 2, 8); await p.evaluate((h) => { location.hash = h; }, hash); return p; };
+const plays = (p, t = 0.8, ms = 30000) => until(async () => { const s = await st(p); return s && !s.paused && !s.ad && s.t > t && s; }, 'YouTube phát', ms);
+// evaluate của Playwright tự giả một cú bấm; ở đây phải hỏi mà không giả.
+const quiet = async (p) => { const c = await p.context().newCDPSession(p); return async (e) => (await c.send('Runtime.evaluate', { expression: `JSON.stringify(${e})`, userGesture: false })).result.value; };
+const FL = '(()=>{const w=tuberFloat.frame?.contentWindow,y=w?.YT?.get?.("p");return y?.getPlayerState?{s:y.getPlayerState(),t:y.getCurrentTime(),m:y.isMuted(),bar:tuberFloat.frame.nextSibling.style.display}:null})()';
+async function floating() {
+  const p = await go('noi', `#/youtube/${all[1].id}`), ask = await quiet(p), look = async () => JSON.parse(await ask(FL) ?? 'null');
+  let pip; p.context().on('page', (x) => { pip = x; });
+  await check('NỔI', 'Mở cửa sổ nổi: tự phát, không phải bấm thêm', async () => { const a = await plays(p, 3); await tap(p, 'Mở cửa sổ nổi'); const f = await until(async () => { const x = await look(); return x?.s === 1 && x.t > a.t && x; }, 'cửa sổ tự phát', 15000); await p.waitForTimeout(1500); const g = await look(); ok(g.s === 1 && g.t > f.t, JSON.stringify([f, g])); ok((await st(p)).paused, 'khung trong trang còn phát'); return `${a.t.toFixed(1)} → ${g.t.toFixed(1)} s, ${g.m ? 'tắt tiếng, có thanh bật tiếng' : 'có tiếng'}`; }, p);
+  await check('NỔI', 'Bấm thanh bật tiếng: có tiếng, vẫn phát', async () => { ok(pip, 'không thấy cửa sổ'); await pip.screenshot({ path: new URL('../evidence/web/40-cua-so-noi.png', import.meta.url).pathname.slice(1).replaceAll('%20', ' ') }).catch(() => {}); if ((await look()).m) { const s = await pip.evaluate(() => [innerWidth, innerHeight]); await pip.mouse.click(s[0] / 2, s[1] - 12); } const g = await until(async () => { const x = await look(); return x && !x.m && x.s === 1 && x; }, 'có tiếng'); await p.waitForTimeout(1500); const h = await look(); ok(h.s === 1 && !h.m && h.t > g.t + 0.8 && h.bar === 'none', JSON.stringify([g, h])); }, p);
+  await check('NỔI', 'Đóng cửa sổ: trang tự phát tiếp, có tiếng, đúng chỗ', async () => { const g = await look(); await pip.close(); const s = await until(async () => { const x = await st(p); return x && !x.paused && x.t > g.t && x; }, 'trang phát tiếp', 8000); ok(!await emb(p).evaluate(() => document.querySelector('video').muted), 'bị tắt tiếng'); ok(s.t < g.t + 7, 'sai chỗ'); return `${g.t.toFixed(1)} → ${s.t.toFixed(1)} s`; }, p);
+}
+async function quick() {
+  const p = await go('noi2', `#/youtube/${all[2].id}`), ask = await quiet(p); let pip; p.context().on('page', (x) => { pip = x; });
+  await check('NỔI', 'Đóng cửa sổ khi chưa bấm gì trong đó: trang vẫn tự phát tiếp', async () => { await plays(p, 2); await tap(p, 'Mở cửa sổ nổi'); await until(async () => JSON.parse(await ask(FL) ?? 'null')?.s === 1, 'cửa sổ phát', 15000); await p.waitForTimeout(2500); const g = JSON.parse(await ask(FL)); await pip.close(); const s = await until(async () => { const x = await st(p); return x && !x.paused && x.t > g.t && x; }, 'trang phát tiếp', 8000); ok(!await emb(p).evaluate(() => document.querySelector('video').muted), 'bị tắt tiếng'); return `${g.t.toFixed(1)} → ${s.t.toFixed(1)} s`; }, p);
+}
+async function bar() {
+  const p = await go('thanh', `#/youtube/${all[0].id}`);
+  await check('NÚT', 'YouTube: thanh nút dưới khung; dừng, phát, tắt tiếng', async () => { await plays(p); await p.waitForTimeout(800); await shot(p, '41-thanh-dieu-khien'); await tap(p, 'Tạm dừng'); await until(async () => (await st(p)).paused, 'dừng'); await tap(p, btn(p, /^Phát$/)); await plays(p); await tap(p, 'Tắt tiếng'); await until(() => emb(p).evaluate(() => document.querySelector('video').muted), 'tắt tiếng'); await tap(p, 'Bật tiếng'); await until(() => emb(p).evaluate(() => !document.querySelector('video').muted), 'bật tiếng'); }, p);
+  await check('NÚT', 'Chế độ rạp: khung rộng ra, không tải lại', async () => { const f = emb(p); await f.evaluate(() => { window.dau = 1; }); const a = await (await f.frameElement()).boundingBox(); await tap(p, 'Chế độ rạp chiếu phim'); await until(async () => (await (await emb(p).frameElement()).boundingBox()).width > a.width + 60, 'rộng hơn'); await p.waitForTimeout(600); await shot(p, '42-che-do-rap'); const b = await (await emb(p).frameElement()).boundingBox(); ok(await emb(p).evaluate(() => window.dau) === 1, 'tải lại'); await plays(p); await tap(p, 'Thoát chế độ rạp'); return `${a.width | 0} → ${b.width | 0} px`; }, p);
+  await check('NÚT', 'Phụ đề: bật và tắt mô-đun phụ đề của YouTube', async () => { const on = () => emb(p).evaluate(() => { const m = document.getElementById('movie_player'); return !!m.getOption?.('captions', 'track')?.languageCode; }); await p.waitForTimeout(500); const a = await on(); await tap(p, 'Phụ đề'); await until(async () => await on() !== a, 'đổi trạng thái', 6000).catch(() => { throw new Error(`không đổi, đang ${a}`); }); }, p);
+  await check('NÚT', 'Toàn màn hình khung YouTube', async () => { await p.waitForTimeout(300); await tap(p, 'Toàn màn hình'); await until(() => p.evaluate(() => { const e = document.fullscreenElement; return !!e; }), 'toàn màn hình', 5000); await p.evaluate(() => document.exitFullscreen()); await p.waitForTimeout(500); await plays(p); }, p);
+  await check('NÚT', 'Bài sau rồi Bài trước: về đúng video cũ', async () => { const a = (await st(p)).id; await tap(p, 'Bài sau'); const b = await until(async () => { const s = await st(p); return s && s.id !== a && s.t > 0.3 && !s.paused && s.id; }, 'bài khác', 20000); await tap(p, 'Bài trước'); await until(async () => { const s = await st(p); return s?.id === a && !s.paused && s.t > 0.3; }, 'về bài cũ', 20000); return `${a} → ${b} → ${a}`; }, p);
+  await check('NÚT', 'Thu nhỏ video: về trang trước, khung nhỏ phát tiếp', async () => { const a = await plays(p); await tap(p, 'Thu nhỏ video'); await btn(p, 'Đóng trình phát').waitFor({ state: 'attached' }); const s = await plays(p, a.t); ok(!p.url().includes('/youtube/'), p.url()); await p.waitForTimeout(400); await shot(p, '43-thu-nho'); return `${a.t.toFixed(1)} → ${s.t.toFixed(1)} s`; }, p);
+}
+async function library() {
+  const p = await go('kho', `#/watch/${own.id}`);
+  await check('NÚT', 'Video trong kho: rạp, cửa sổ nổi mở và đóng đều phát tiếp', async () => { const run = (t) => until(async () => { const v = await video(p); return v && !v.paused && v.t > t && v; }, 'phát', 8000); let v = await run(1); await ctl(p, 'Chế độ rạp chiếu phim'); v = await run(v.t + 0.4); await p.waitForTimeout(500); await shot(p, '44-kho-che-do-rap'); await ctl(p, 'Thoát chế độ rạp'); v = await run(v.t + 0.4); await ctl(p, 'Mở cửa sổ nổi'); await until(async () => (await video(p)).pip, 'cửa sổ nổi'); v = await run(v.t + 0.4); await p.evaluate(() => { document.querySelector('video').pause(); document.exitPictureInPicture(); }); /* trình duyệt làm đúng hai việc này khi bấm X */ v = await run(v.t + 0.4); ok(!v.pip, 'cửa sổ còn mở'); }, p);
+}
+async function mix() {
+  await check('KẾT HỢP', 'Không có video ngắn trong danh sách liên quan, kể cả khi nguồn là video ngắn', async () => { const sh = (await call('GET', '/youtube/popular?kind=short')).items.slice(0, 2); let n = 0, short = 0; for (const v of [...all.slice(0, 4), ...sh]) for (const x of (await call('GET', `/youtube/related?kind=video&id=${v.id}`)).items) { n++; if (x.durationS <= 180) short++; ok(x.kind === 'video' && !/#\s?shorts?\b/i.test(x.title), `${x.id} ${x.title}`); } ok(n > 0, 'rỗng'); return `${n} video, ${short} video dưới 3 phút đã được YouTube xác nhận không phải Shorts`; });
+}
+const pick = process.argv[2]?.split(','); const jobs = { floating: async () => { await floating(); await quick(); }, bar, /* trình duyệt chỉ cho một cửa sổ nổi */ library, mix };
+await Promise.all(Object.entries(jobs).filter(([k]) => !pick || pick.includes(k)).map(([, f]) => f()));
+const v = browser.version(); await browser.close();
+const n = results.filter((r) => r.ok).length;
+if (!pick) writeFileSync(new URL('../evidence/web-controls.txt', import.meta.url), `Edge ${v}, quy tắc tự phát của trình duyệt thật\n` + results.map((r) => `${r.ok ? 'ĐẠT ' : 'LỖI '} ${r.name}${r.note ? ` — ${r.note}` : ''}`).join('\n') + `\nTổng: ${n}/${results.length} đạt\n`);
+console.log(`Tổng: ${n}/${results.length}`); process.exit(n === results.length ? 0 : 1);

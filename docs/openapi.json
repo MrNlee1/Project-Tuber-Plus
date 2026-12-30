@@ -1619,6 +1619,18 @@
         "operationId": "YoutubeController_related",
         "parameters": [
           {
+            "name": "kind",
+            "required": false,
+            "in": "query",
+            "description": "Chỉ lấy video thường, không có video ngắn",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "video"
+              ]
+            }
+          },
+          {
             "name": "id",
             "required": true,
             "in": "query",

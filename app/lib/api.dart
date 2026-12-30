@@ -46,7 +46,7 @@ class SecureKeyStore implements KeyStore {
 }
 
 class Api extends ChangeNotifier {
-  Api({http.Client? client, KeyStore? store, this.base = Brand.apiBase}) : _http = client ?? http.Client(), store = store ?? SecureKeyStore();
+  Api({http.Client? client, KeyStore? store, String? base}) : base = base ?? Brand.apiBase, _http = client ?? http.Client(), store = store ?? SecureKeyStore();
   final http.Client _http;
   final KeyStore store;
   final String base;

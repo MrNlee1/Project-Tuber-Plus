@@ -50,3 +50,12 @@ Nâng cấp trên dự án có sẵn, không viết lại. Sao lưu trước khi
 | Thẻ nhạc | Đọc tên bài, ca sĩ, album, ảnh bìa ngay trên máy (`tags.dart`) | `tags_test`, `web-tags` |
 | Đăng xuất từ xa | Có hiệu lực ngay | `auth.test.ts`, `web-tags` |
 | Lỗi tua YouTube trên web | Gói `youtube_player_iframe` gửi lệnh tua hai tham số nhưng trang nhúng chỉ hiểu một, nên mọi lệnh tua từ ứng dụng bị bỏ qua; nay gọi thẳng | `web-tabs` |
+
+## Thanh nút, cửa sổ nổi, bản chia sẻ
+
+| Việc | Đã làm | Kiểm bằng |
+|---|---|---|
+| Cửa sổ nổi tự phát khi mở và khi đóng | Mở: phát ngay, bị chặn tiếng thì phát tắt tiếng kèm thanh bật tiếng. Đóng: trang phát tiếp đúng chỗ (`web/float.js`, `float_player.js`, `create_web.dart`) | `web-controls`, `web/40` |
+| Thanh nút chung | Phát, trước, sau, tiếng, thời gian; phụ đề, cài đặt, cửa sổ nổi, thu nhỏ, chế độ rạp, toàn màn hình (`ui/controls.dart`). Với YouTube thanh nằm dưới khung, không phủ lên trình phát | `web-controls`, `web/41` đến `web/44` |
+| Danh sách kết hợp không có video ngắn | Máy chủ và ứng dụng cùng lọc; video dưới 3 phút được hỏi lại với YouTube | `core.test.ts`, `up_next_test`, `web-controls` |
+| Bản chia sẻ một link | Web và API chung địa chỉ, có mã vào cửa (`deploy/chia-se.mjs`) | `web-phone`, `web/50` đến `web/57` |

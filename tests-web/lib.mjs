@@ -1,6 +1,6 @@
 import { chromium } from 'playwright-core';
 import { execFile } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -9,7 +9,9 @@ if (![WEB, API].every((u) => /^http:\/\/localhost:/.test(u))) throw new Error('C
 export const shots = fileURLToPath(new URL('../evidence/web/', import.meta.url));
 mkdirSync(shots, { recursive: true });
 export const results = [];
-export const browser = await chromium.launch({ channel: process.env.CHANNEL ?? 'msedge', headless: true, args: ['--autoplay-policy=no-user-gesture-required'] });
+export const browser = await chromium.launch({ channel: process.env.CHANNEL ?? 'msedge', headless: true, args: process.env.AUTOPLAY === 'that' ? ['--autoplay-policy=document-user-activation-required'] : ['--autoplay-policy=no-user-gesture-required'] });
+// Kiểm qua bản chia sẻ (deploy/chia-se.mjs --thu): đặt MA là mã trong link.
+if (process.env.MA) { const old = browser.newContext.bind(browser), ve = createHash('sha256').update(`ve:${process.env.MA}`).digest('hex'); browser.newContext = async (o) => { const c = await old(o); await c.addCookies([{ name: 've', value: ve, url: WEB }]); return c; }; }
 let fails = 0;
 export const check = async (t, name, fn, page) => {
   const s = Date.now();
@@ -29,7 +31,7 @@ export async function open(name, opt = {}, path = '') {
   return p;
 }
 /** Bật cây trợ năng đúng cách người dùng trình đọc màn hình bật, để tìm nút theo tên. */
-export async function a11y(p) { await p.waitForSelector('flt-semantics-placeholder', { state: 'attached', timeout: 30000 }); await p.evaluate(() => document.querySelector('flt-semantics-placeholder').click()); await p.waitForSelector('flt-semantics', { state: 'attached' }); }
+export async function a11y(p) { await p.waitForSelector('flt-semantics-placeholder', { state: 'attached', timeout: 30000 }); await p.evaluate(() => { const e = document.querySelector('flt-semantics-placeholder'), b = e.getBoundingClientRect(); /* bản điện thoại đòi bấm đúng giữa */ e.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: b.x + b.width / 2, clientY: b.y + b.height / 2 })); }); await p.waitForSelector('flt-semantics', { state: 'attached' }); }
 export const video = (p) => p.evaluate(() => { const v = document.querySelector('video'); return v && { n: document.querySelectorAll('video').length, t: v.currentTime, d: v.duration, paused: v.paused, muted: v.muted, h: v.videoHeight, w: v.videoWidth, rate: v.playbackRate, tracks: [...v.textTracks].map((t) => ({ mode: t.mode, cue: t.activeCues?.[0]?.text })), ms: navigator.mediaSession.metadata?.title, state: navigator.mediaSession.playbackState, pip: document.pictureInPictureElement === v }; });
 /** Trạng thái trình phát YouTube nhúng, đọc trong khung của nó. */
 export const ytState = (f) => f.evaluate(() => { const v = document.querySelector('video'), m = document.getElementById('movie_player'); return { id: m?.getVideoData?.().video_id, t: v?.currentTime ?? 0, d: v?.duration ?? 0, paused: v?.paused ?? true, ad: !!document.querySelector('.ad-showing') }; }).catch(() => null);

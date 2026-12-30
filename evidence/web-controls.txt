@@ -1,0 +1,14 @@
+Edge 159.0.4402.78, quy tắc tự phát của trình duyệt thật
+ĐẠT  Không có video ngắn trong danh sách liên quan, kể cả khi nguồn là video ngắn — 85 video, 0 video dưới 3 phút đã được YouTube xác nhận không phải Shorts
+ĐẠT  Video trong kho: rạp, cửa sổ nổi mở và đóng đều phát tiếp
+ĐẠT  YouTube: thanh nút dưới khung; dừng, phát, tắt tiếng
+ĐẠT  Chế độ rạp: khung rộng ra, không tải lại — 937 → 1234 px
+ĐẠT  Phụ đề: bật và tắt mô-đun phụ đề của YouTube
+ĐẠT  Toàn màn hình khung YouTube
+ĐẠT  Mở cửa sổ nổi: tự phát, không phải bấm thêm — 3.1 → 6.6 s, tắt tiếng, có thanh bật tiếng
+ĐẠT  Bài sau rồi Bài trước: về đúng video cũ — 0yrBnQjpEcc → KC9SJG4e1Ns → 0yrBnQjpEcc
+ĐẠT  Bấm thanh bật tiếng: có tiếng, vẫn phát
+ĐẠT  Thu nhỏ video: về trang trước, khung nhỏ phát tiếp — 0.8 → 1.0 s
+ĐẠT  Đóng cửa sổ: trang tự phát tiếp, có tiếng, đúng chỗ — 9.0 → 9.0 s
+ĐẠT  Đóng cửa sổ khi chưa bấm gì trong đó: trang vẫn tự phát tiếp — 6.2 → 6.3 s
+Tổng: 12/12 đạt

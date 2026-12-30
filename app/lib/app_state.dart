@@ -34,7 +34,7 @@ void wire() {
   player
     ..onNotice = notice
     ..onTick = (() => queue.mark())
-    ..onSkip = ((d) => player.owner == 'ktv' ? (d > 0 ? ktv.next() : ktv.replay()) : d > 0 ? queue.next() : queue.prev())
+    ..onSkip = ((d) => player.owner == 'ktv' ? (d > 0 ? ktv.next() : ktv.replay()) : upNext.step(d))
     ..onProgress = ((v, pos) { if (v.source == 'local') { local.progress(v.id, pos); } else { Lib.progress(v, pos); }})
     ..onSubLang = ((l) { api.store.write('subLang', l).ignore(); Lib.setting('subLang', l); });
   api.addListener(_account);

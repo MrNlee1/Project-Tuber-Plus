@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tuber_plus/app_state.dart';
 import 'package:tuber_plus/models.dart';
+import 'package:tuber_plus/ui/player_box.dart';
 import 'package:tuber_plus/up_next.dart';
 
 import 'ui_helpers.dart';
@@ -61,5 +62,39 @@ void main() {
     expect([for (final v in a) v.id], ['lq1', 'lq2']);
     expect([for (final v in b) v.id], ['lq2']);
     await finish(t);
+  });
+  testWidgets('nút Bài sau, Bài trước đi theo danh sách kết hợp và quay lại được', (t) async {
+    await start(t, '/watch/v1', sizes['desktop 1366']!);
+    await t.tap(find.byTooltip('Bài sau')); await settle(t);
+    final b = player.video!.id;
+    expect(b, isNot('v1'));
+    await t.tap(find.byTooltip('Bài sau')); await settle(t);
+    final c = player.video!.id;
+    expect({c, b, 'v1'}.length, 3);
+    await t.tap(find.byTooltip('Bài trước')); await settle(t);
+    expect(player.video!.id, b);
+    await t.tap(find.byTooltip('Bài trước')); await settle(t);
+    expect(player.video!.id, 'v1');
+    await t.tap(find.byTooltip('Bài sau')); await settle(t);
+    expect(player.video!.id, b, reason: 'đi tới lại đúng bài vừa rời');
+    await finish(t);
+  });
+  testWidgets('chế độ rạp: khung rộng ra, không mở phiên mới; thu nhỏ video thì về trang trước và còn khung nhỏ', (t) async {
+    await start(t, '/watch/v1', sizes['desktop 1366']!);
+    engine.emit(pos: 9); await t.pump();
+    final id = player.session, before = t.getSize(find.byType(PlayerBox)).width;
+    await t.tap(find.byTooltip('Chế độ rạp chiếu phim')); await settle(t);
+    expect(t.getSize(find.byType(PlayerBox)).width, greaterThan(before));
+    expect(player.session, id);
+    await t.tap(find.byTooltip('Thoát chế độ rạp')); await settle(t);
+    expect(t.getSize(find.byType(PlayerBox)).width, before);
+    await t.tap(find.byTooltip('Thu nhỏ video')); await settle(t);
+    expect((player.session, player.state.playing), (id, true));
+    expect(find.byTooltip('Đóng trình phát'), findsOneWidget);
+    await finish(t);
+  });
+  test('nhận ra video ngắn', () {
+    Video v(String title, num d, [String kind = 'video']) => Video.of({'id': 'x', 'title': title, 'source': 'youtube', 'kind': kind, 'durationS': d});
+    expect([isShort(v('Bài hát', 200)), isShort(v('Cười #shorts', 40)), isShort(v('Cười #short', 600)), isShort(v('Dọc', 30, 'short')), isShort(v('Nhạc ngắn', 90))], [false, true, false, true, false]);
   });
 }
