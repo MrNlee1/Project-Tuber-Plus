@@ -1,24 +1,24 @@
 Trình duyệt: msedge 159.0.4402.78 (headless)
-ĐẠT  T02 Khổ điện thoại: 5 mục điều hướng dưới (1588 ms)
-ĐẠT  T01 Trang chủ desktop: 14 mục thanh bên và lưới video (1463 ms)
-ĐẠT  T15 Đăng nhập bằng bàn phím qua giao diện (2109 ms)
-ĐẠT  T15 Thích và theo dõi được lưu ở máy chủ (1016 ms)
-ĐẠT  T02 Trang xem trên điện thoại (2094 ms)
-ĐẠT  T04 Phát HLS (2306 ms) — 1280x720, dài 40.1 s
-ĐẠT  T04 Bật phụ đề tiếng Việt (972 ms) — câu hiện: "Tập Mandelbrot"
-ĐẠT  T15 Gửi bình luận qua giao diện (2481 ms)
-ĐẠT  T04 Đổi chất lượng sang 360p (933 ms)
-ĐẠT  T02 Video ngắn 9:16, vuốt sang video sau (2454 ms)
-ĐẠT  T04 Đổi tốc độ 1.5x (1342 ms)
-ĐẠT  T05 Media Session có tiêu đề và trạng thái (1 ms) — Mandelbrot: bay vào vô tận
-ĐẠT  T06 Hình trong hình (150 ms)
-ĐẠT  T04 Toàn màn hình phủ kín (1155 ms)
-ĐẠT  T04 Mini player giữ phát khi sang trang khác (410 ms)
-ĐẠT  T03 Tìm không dấu (1141 ms)
-ĐẠT  T15 Xem tiếp ở thiết bị thứ hai (13860 ms) — thiết bị hai bắt đầu từ khoảng 9 s (có lịch sử)
-ĐẠT  T04 Tải video lên qua giao diện, chuyển mã rồi phát (4477 ms)
-ĐẠT  T01 Giao diện sáng (1946 ms)
-ĐẠT  T15 Tải lại trang vẫn đăng nhập (1520 ms)
+ĐẠT  T02 Khổ điện thoại: 5 mục điều hướng dưới (1334 ms)
+ĐẠT  T01 Trang chủ desktop: 14 mục thanh bên và lưới video (1440 ms)
+ĐẠT  T15 Đăng nhập bằng bàn phím qua giao diện (2093 ms)
+ĐẠT  T02 Trang xem trên điện thoại (2037 ms)
+ĐẠT  T15 Thích và theo dõi được lưu ở máy chủ (1169 ms)
+ĐẠT  T04 Phát HLS (2345 ms) — 1280x720, dài 40.1 s
+ĐẠT  T04 Bật phụ đề tiếng Việt (1309 ms) — câu hiện: "Tập Mandelbrot"
+ĐẠT  T02 Video ngắn 9:16, vuốt sang video sau (2439 ms)
+ĐẠT  T04 Đổi chất lượng sang 360p (947 ms)
+ĐẠT  T15 Gửi bình luận qua giao diện (2965 ms)
+ĐẠT  T04 Đổi tốc độ 1.5x (1304 ms)
+ĐẠT  T05 Media Session có tiêu đề và trạng thái (2 ms) — Mandelbrot: bay vào vô tận
+ĐẠT  T06 Hình trong hình (169 ms)
+ĐẠT  T04 Toàn màn hình phủ kín (986 ms)
+ĐẠT  T04 Mini player giữ phát khi sang trang khác (388 ms)
+ĐẠT  T03 Tìm không dấu (1174 ms)
+ĐẠT  T15 Xem tiếp ở thiết bị thứ hai (13476 ms) — thiết bị hai bắt đầu từ khoảng 9 s (có lịch sử)
+ĐẠT  T04 Tải video lên qua giao diện, chuyển mã rồi phát (4361 ms)
+ĐẠT  T01 Giao diện sáng (1945 ms)
+ĐẠT  T15 Tải lại trang vẫn đăng nhập (1526 ms)
 ĐẠT  T09 Chỉ kết nối tới máy chủ của ứng dụng (0 ms) — localhost:5173, localhost:8080, i.ytimg.com, fonts.gstatic.com
 ĐẠT  T16 Không có lỗi JavaScript trong console (0 ms)
 Tổng: 22/22 đạt

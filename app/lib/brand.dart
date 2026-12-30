@@ -7,7 +7,8 @@ abstract final class Brand {
   static const _api = String.fromEnvironment('API_BASE', defaultValue: 'http://localhost:8080');
   static final apiBase = _api.startsWith('/') ? '${Uri.base.origin}$_api' : _api;
   static const _web = String.fromEnvironment('WEB_BASE', defaultValue: 'http://localhost:5173');
-  static final webBase = _api.startsWith('/') ? Uri.base.origin : _web;
+  /// WEB_BASE=/ : link chia sẻ dùng chính địa chỉ đang mở (Netlify, tên miền riêng).
+  static final webBase = _api.startsWith('/') || _web == '/' ? Uri.base.origin : _web;
   static String shareLink(String id) => '$webBase/#/watch/$id';
 }
 

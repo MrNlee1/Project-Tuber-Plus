@@ -29,6 +29,7 @@ Future<String> uploadVideo(Api api, PickedVideo v, Map<String, String> fields, v
   f.append('file', v.file, v.name);
   x.open('POST', '${api.base}/videos');
   x.setRequestHeader('authorization', 'Bearer ${api.accessToken}');
+  api.gate.forEach((k, v) => x.setRequestHeader(k, v));
   x.upload.addEventListener('progress', ((web.ProgressEvent e) { if (e.lengthComputable) progress(e.loaded / e.total); }).toJS);
   x.addEventListener('load', ((web.Event _) => x.status < 300 ? c.complete(x.responseText) : c.completeError(ApiError(x.status, Api.errorMessage(x.responseText, x.status)))).toJS);
   x.addEventListener('error', ((web.Event _) => c.completeError(ApiError(0, 'Mất kết nối khi tải lên'))).toJS);

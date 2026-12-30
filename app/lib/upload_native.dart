@@ -23,6 +23,7 @@ Future<String> uploadVideo(Api api, PickedVideo v, Map<String, String> fields, v
   var sent = 0;
   final r = http.MultipartRequest('POST', Uri.parse('${api.base}/videos'))
     ..headers['authorization'] = 'Bearer ${api.accessToken}'
+    ..headers.addAll(api.gate)
     ..fields.addAll(fields)
     ..files.add(http.MultipartFile('file', File(v.path).openRead().map((c) { sent += c.length; progress(sent / v.size); return c; }), v.size, filename: v.name));
   try {

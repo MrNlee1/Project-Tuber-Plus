@@ -89,6 +89,7 @@ Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
   GoRouter.optionURLReflectsImperativeAPIs = true; // URL trên web luôn đúng với trang đang xem
   api = Api();
+  await api.loadCode();
   player = Player(await createEngine(), api, yt: canEmbed ? YouTubeEngine() : null);
   wire();
   player.subLang = await api.store.read('subLang');

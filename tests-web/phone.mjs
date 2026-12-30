@@ -13,7 +13,15 @@ const fits = async (p) => { const w = await p.evaluate(() => [document.documentE
 const hash = (p, h) => p.evaluate((x) => { location.hash = x; }, h);
 const music = (await call('GET', '/youtube/popular?category=music')).items.filter((v) => v.durationS > 150), own = (await call('GET', '/feed?limit=20&kind=video')).items.sort((a, b) => b.durationS - a.durationS)[0];
 async function door() {
+  if (process.env.NGOAI) return outside();
   await check('LINK', 'Không có mã thì không vào được; dữ liệu cũng bị chặn', async () => { for (const u of ['/', '/api/feed', '/main.dart.js', '/?ma=sai']) { const r = await fetch(WEB + u, { redirect: 'manual' }); ok(r.status === 403, `${u} ${r.status}`); } });
+}
+// Web đặt ở nơi khác (như Netlify), gọi về máy chủ bằng mã trong link.
+async function outside() {
+  await check('NGOÀI', 'Máy chủ từ chối khi thiếu hoặc sai mã, nhận khi đúng', async () => { const g = process.env.CONG; for (const [h, w] of [[{}, 403], [{ 'x-ma': 'saisaisai' }, 403], [{ 'x-ma': process.env.MA }, 200]]) { const r = await fetch(`${g}/api/feed`, { headers: h }); ok(r.status === w, `${JSON.stringify(Object.keys(h))} ${r.status}`); } });
+  const c = await browser.newContext(phone), p = await c.newPage(); await p.goto(WEB);
+  await check('NGOÀI', 'Mở web không có mã: báo cần mở đúng link', async () => { const { a11y } = await import('./lib.mjs'); await a11y(p); await says(p, /Hãy mở đúng link đầy đủ/); }, p);
+  await check('NGOÀI', 'Tải lên từ web đặt nơi khác: trình duyệt cho gửi, máy chủ trả lời', async () => { const st = await p.evaluate(([g, ma]) => new Promise((ok) => { const x = new XMLHttpRequest(), f = new FormData(); f.append('file', new Blob(['x']), 'a.mp4'); x.open('POST', `${g}/api/videos`); x.setRequestHeader('authorization', 'Bearer sai'); x.setRequestHeader('x-ma', ma); x.upload.onprogress = () => {}; x.onload = () => ok(x.status); x.onerror = () => ok('bị chặn'); x.send(f); }), [process.env.CONG, process.env.MA]); ok(st === 401, String(st)); }, p);
 }
 async function watch() {
   const p = await open('xem', phone); await p.touchscreen.tap(195, 30);
@@ -31,8 +39,8 @@ async function member() {
   await check('ĐT', 'File nhạc trong máy: chọn và phát', async () => { await hash(p, '#/local'); await p.waitForTimeout(1200); const wait = p.waitForEvent('filechooser', { timeout: 8000 }); await touch(p, btn(p, /thêm|chọn/i)); await (await wait).setFiles(fileURLToPath(new URL('../app/test/data/the.mp3', import.meta.url))); await p.waitForTimeout(1500); await shot(p, '57-dt-file-may'); }, p);
 }
 await Promise.all([door(), watch(), member()]);
-await check('LINK', 'Trang chỉ gọi địa chỉ của link, YouTube và Google, không gọi về localhost:8080', async () => { const bad = [...hosts].filter((h) => h !== new URL(WEB).host && !/(youtube|youtube-nocookie|ytimg|google|gstatic|googleapis|ggpht|doubleclick|googleusercontent|googlevideo)\.[a-z.]+$/.test(h)); ok(!bad.length, String(bad)); });
+await check('LINK', 'Trang chỉ gọi địa chỉ của link, YouTube và Google, không gọi về localhost:8080', async () => { const bad = [...hosts].filter((h) => h !== new URL(WEB).host && h !== new URL(process.env.CONG ?? WEB).host && !/(youtube|youtube-nocookie|ytimg|google|gstatic|googleapis|ggpht|doubleclick|googleusercontent|googlevideo)\.[a-z.]+$/.test(h)); ok(!bad.length, String(bad)); });
 await browser.close();
 const n = results.filter((r) => r.ok).length;
-writeFileSync(new URL('../evidence/web-phone.txt', import.meta.url), 'Edge giả lập điện thoại Android 390x844, bản chia sẻ, quy tắc tự phát của trình duyệt thật\n' + results.map((r) => `${r.ok ? 'ĐẠT ' : 'LỖI '} ${r.name}${r.note ? ` — ${r.note}` : ''}`).join('\n') + `\nTổng: ${n}/${results.length} đạt\n`);
+writeFileSync(new URL(process.env.NGOAI ? '../evidence/web-netlify.txt' : '../evidence/web-phone.txt', import.meta.url), 'Edge giả lập điện thoại Android 390x844, bản chia sẻ, quy tắc tự phát của trình duyệt thật\n' + results.map((r) => `${r.ok ? 'ĐẠT ' : 'LỖI '} ${r.name}${r.note ? ` — ${r.note}` : ''}`).join('\n') + `\nTổng: ${n}/${results.length} đạt\n`);
 console.log(`Tổng: ${n}/${results.length}`); process.exit(n === results.length ? 0 : 1);

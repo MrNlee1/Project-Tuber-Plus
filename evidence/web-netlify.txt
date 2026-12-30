@@ -1,0 +1,15 @@
+Edge giả lập điện thoại Android 390x844, bản chia sẻ, quy tắc tự phát của trình duyệt thật
+ĐẠT  Máy chủ từ chối khi thiếu hoặc sai mã, nhận khi đúng
+ĐẠT  Mở web không có mã: báo cần mở đúng link
+ĐẠT  Tải lên từ web đặt nơi khác: trình duyệt cho gửi, máy chủ trả lời
+ĐẠT  Trang chủ vừa màn hình
+ĐẠT  Đăng ký, đăng nhập, còn đăng nhập sau khi tải lại
+ĐẠT  YouTube: phát, thanh nút, bài sau, cài đặt
+ĐẠT  Yêu thích và bình luận qua link chia sẻ
+ĐẠT  YouTube: toàn màn hình, rồi thu nhỏ và đi các mục vẫn phát
+ĐẠT  Video trong kho: phát, đổi chất lượng, phụ đề — 1280x720
+ĐẠT  File nhạc trong máy: chọn và phát
+ĐẠT  Video ngắn: phát dọc
+ĐẠT  Hát Karaoke: mở phòng hát
+ĐẠT  Trang chỉ gọi địa chỉ của link, YouTube và Google, không gọi về localhost:8080
+Tổng: 13/13 đạt

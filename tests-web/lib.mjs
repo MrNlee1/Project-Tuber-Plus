@@ -5,13 +5,13 @@ import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 export const WEB = process.env.WEB ?? 'http://localhost:5173', API = process.env.API ?? 'http://localhost:8080';
-if (![WEB, API].every((u) => /^http:\/\/localhost:/.test(u))) throw new Error('Chỉ chạy trên máy cục bộ');
+if (![WEB, API].every((u) => /^http:\/\/(localhost|127\.0\.0\.1):/.test(u))) throw new Error('Chỉ chạy trên máy cục bộ');
 export const shots = fileURLToPath(new URL('../evidence/web/', import.meta.url));
 mkdirSync(shots, { recursive: true });
 export const results = [];
 export const browser = await chromium.launch({ channel: process.env.CHANNEL ?? 'msedge', headless: true, args: process.env.AUTOPLAY === 'that' ? ['--autoplay-policy=document-user-activation-required'] : ['--autoplay-policy=no-user-gesture-required'] });
 // Kiểm qua bản chia sẻ (deploy/chia-se.mjs --thu): đặt MA là mã trong link.
-if (process.env.MA) { const old = browser.newContext.bind(browser), ve = createHash('sha256').update(`ve:${process.env.MA}`).digest('hex'); browser.newContext = async (o) => { const c = await old(o); await c.addCookies([{ name: 've', value: ve, url: WEB }]); return c; }; }
+if (process.env.MA && !process.env.NGOAI) { const old = browser.newContext.bind(browser), ve = createHash('sha256').update(`ve:${process.env.MA}`).digest('hex'); browser.newContext = async (o) => { const c = await old(o); await c.addCookies([{ name: 've', value: ve, url: WEB }]); return c; }; }
 let fails = 0;
 export const check = async (t, name, fn, page) => {
   const s = Date.now();
@@ -27,7 +27,7 @@ export async function open(name, opt = {}, path = '') {
   p.on('request', (r) => { const u = new URL(r.url()); if (u.protocol.startsWith('http')) hosts.add(u.host); });
   p.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
   p.on('console', (m) => { if (m.type() === 'error') errors.push(`${name}: ${m.text()}`); });
-  await p.goto(`${WEB}/${path}`); await a11y(p);
+  await p.goto(`${WEB}/${process.env.NGOAI ? `?ma=${process.env.MA}` : ''}${path}`); await a11y(p);
   return p;
 }
 /** Bật cây trợ năng đúng cách người dùng trình đọc màn hình bật, để tìm nút theo tên. */

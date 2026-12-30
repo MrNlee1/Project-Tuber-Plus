@@ -65,6 +65,14 @@ class Api extends ChangeNotifier {
   bool get signedIn => _refresh != null;
   String? get accessToken => _access;
 
+  /// Mã trong link chia sẻ (?ma=...), cần khi web và máy chủ khác địa chỉ, ví dụ web ở Netlify. Nhớ trên máy cho lần sau.
+  String? _code;
+  Map<String, String> get gate => {'x-ma': ?_code};
+  Future<void> loadCode([Uri? from]) async {
+    final m = (from ?? Uri.base).queryParameters['ma'];
+    if (m != null && RegExp(r'^[\w-]{8,64}$').hasMatch(m)) { _code = m; await store.write('ma', m); } else { _code = await store.read('ma'); }
+  }
+
   Future<void> restore() async {
     _refresh = await store.read('refresh');
     userId = await store.read('user');
@@ -110,7 +118,7 @@ class Api extends ChangeNotifier {
     if (_refresh == null) return false;
     final saved = await store.read('refresh');
     if (saved != null) _refresh = saved; // tab khác của trình duyệt có thể vừa đổi token
-    final r = await _http.post(Uri.parse('$base/auth/refresh'), headers: {'content-type': 'application/json'}, body: jsonEncode({'refreshToken': _refresh})).timeout(const Duration(seconds: 15));
+    final r = await _http.post(Uri.parse('$base/auth/refresh'), headers: {'content-type': 'application/json', ...gate}, body: jsonEncode({'refreshToken': _refresh})).timeout(const Duration(seconds: 15));
     if (r.statusCode == 200) { await _setTokens(jsonDecode(utf8.decode(r.bodyBytes))); return true; }
     if (r.statusCode == 401) { await _setTokens(null); return false; } // giữ userId: dữ liệu chưa đồng bộ vẫn còn
     throw ApiError(r.statusCode, 'Máy chủ đang bận, hãy thử lại sau'); // lỗi máy chủ thì không đăng xuất
@@ -168,7 +176,7 @@ class Api extends ChangeNotifier {
   }
 
   Future<http.Response> _once(String method, Uri uri, Json? body, bool isAuth) async {
-    final req = http.Request(method, uri);
+    final req = http.Request(method, uri)..headers.addAll(gate);
     if (_access != null && !isAuth) req.headers['authorization'] = 'Bearer $_access';
     if (body != null) { req.headers['content-type'] = 'application/json'; req.body = jsonEncode(body); }
     return http.Response.fromStream(await _http.send(req).timeout(const Duration(seconds: 20)));

@@ -21,13 +21,19 @@
 
 ## Chia sẻ từ máy cá nhân để người thân thử
 
-1. Build một lần sau mỗi lần sửa mã: `.\deploy\build-chia-se.ps1`.
-2. Kiểm tại máy: `node deploy/chia-se.mjs --thu`, mở link in ra.
-3. Mở ra internet: cần `cloudflared.exe` của Cloudflare, đặt đường dẫn vào biến `CLOUDFLARED`, rồi chạy `node deploy/chia-se.mjs`. Gửi nguyên link in ra, gồm cả mã.
+1. Build sau mỗi lần sửa mã: `.\deploy\build-chia-se.ps1`. Kiểm tại máy: `node deploy/chia-se.mjs --thu`.
+2. Cài Tailscale, đăng nhập (gói cá nhân miễn phí).
+3. Chạy `node deploy/chia-se.mjs`. Lần đầu nó in một trang của Tailscale để bạn cho phép Funnel. Xong nó in link có mã và địa chỉ máy chủ.
 4. Tắt chương trình là link ngừng. Xóa `backend/.data/ma-chia-se.txt` để đổi mã.
 
-Người có link dùng chung dữ liệu với máy này: thấy video công khai, đăng ký tài khoản, tải video lên. Đừng đăng link nơi công cộng.
+Người có link dùng chung dữ liệu với máy này: thấy video công khai, đăng ký tài khoản, tải video lên. Đừng đăng link nơi công cộng. Đường hầm tạm của Cloudflare (`--cloudflare`) đã thử ngày 30/12/2026: tên miền được cấp nhưng không có trong DNS, nên không dùng được.
 
 ## Netlify
 
-`netlify.toml` cho Netlify tự cài Flutter và dựng web mỗi khi đẩy mã lên `main`. Netlify chỉ chứa phần web: API, PostgreSQL, Redis và FFmpeg phải chạy ở nơi khác. Chưa nối máy chủ thì trang mở được, phát được video YouTube theo link, nhưng trang chủ, tìm kiếm, tài khoản và kho video báo lỗi máy chủ.
+`netlify.toml` cho Netlify tự cài Flutter và dựng web mỗi khi đẩy mã lên `main`. Netlify chỉ chứa phần web; API, PostgreSQL, Redis và FFmpeg chạy ở máy nhà hoặc máy chủ khác.
+
+1. Mở máy chủ theo mục trên, chép địa chỉ `https://....ts.net`.
+2. Trên Netlify: Project configuration, Environment variables, thêm `MAY_CHU` bằng địa chỉ đó, không có dấu `/` ở cuối. Rồi Deploys, Trigger deploy.
+3. Gửi người thân link `<địa chỉ Netlify>/?ma=<mã>`. Chỉ cần mở link có mã một lần trên mỗi máy.
+
+Không có mã thì trang vẫn mở nhưng không có dữ liệu. Web gọi thẳng về máy chủ, không đi vòng qua Netlify, nên tải video lên không vướng giới hạn của Netlify.

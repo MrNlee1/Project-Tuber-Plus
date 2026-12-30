@@ -1,6 +1,7 @@
 # Netlify chỉ chứa phần web tĩnh. Máy chủ của app (backend/) chạy ở nơi khác và nối qua đường /api, xem docs/05-TRIEN-KHAI.md.
+# MAY_CHU là biến môi trường đặt trên Netlify: địa chỉ https do deploy/chia-se.mjs in ra. Bỏ trống thì web mở được nhưng không có dữ liệu.
 [build]
-  command = "git clone -q --depth 1 -b 3.50.4 https://github.com/flutter/flutter.git $HOME/flutter && export PATH=$HOME/flutter/bin:$PATH && cd app && flutter config --no-analytics && flutter pub get && flutter build web --release --no-web-resources-cdn --no-wasm-dry-run --output build/web-share --dart-define=API_BASE=/api"
+  command = "git clone -q --depth 1 -b 3.50.4 https://github.com/flutter/flutter.git $HOME/flutter && export PATH=$HOME/flutter/bin:$PATH && cd app && flutter config --no-analytics && flutter pub get && flutter build web --release --no-web-resources-cdn --no-wasm-dry-run --output build/web-share --dart-define=API_BASE=$MAY_CHU/api --dart-define=WEB_BASE=/"
   publish = "app/build/web-share"
 
 [[headers]]
