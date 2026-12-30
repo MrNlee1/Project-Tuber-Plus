@@ -1,0 +1,7 @@
+﻿Windows 10.0.19045.0, 2026-12-30T13:46:36
+ĐẠT  T04 Video chạy | read | Mandelbrot: bay vào vô tận | Thử nghiệm | Playing | 5.0/40.0s
+ĐẠT  T05 Thu nhỏ cửa sổ vẫn phát | read | Mandelbrot: bay vào vô tận | Thử nghiệm | Playing | 5.0/40.0s -> read | Mandelbrot: bay vào vô tận | Thử nghiệm | Playing | 15.0/40.0s
+ĐẠT  T08 Lệnh tạm dừng từ hệ thống | pause | Mandelbrot: bay vào vô tận | Thử nghiệm | Paused | 15.8/40.0s -> read | Mandelbrot: bay vào vô tận | Thử nghiệm | Paused | 15.8/40.0s
+ĐẠT  T08 Lệnh tua tới từ hệ thống | forward | Mandelbrot: bay vào vô tận | Thử nghiệm | Paused | 25.8/40.0s
+ĐẠT  T08 Lệnh phát từ hệ thống | read | Mandelbrot: bay vào vô tận | Thử nghiệm | Playing | 30.0/40.0s
+RAM 225 MB, CPU khi phát 720p: 1.2% của 28 luồng

@@ -1,0 +1,15 @@
+{$API_HOST} {
+	encode zstd gzip
+	request_body {
+		max_size 2100MB
+	}
+	reverse_proxy api:8080
+}
+{$WEB_HOST} {
+	encode zstd gzip
+	root * /srv
+	header Cache-Control no-cache
+	header X-Content-Type-Options nosniff
+	header Referrer-Policy strict-origin-when-cross-origin
+	file_server
+}

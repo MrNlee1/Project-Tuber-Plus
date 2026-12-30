@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "target": "ES2023", "module": "NodeNext", "moduleResolution": "NodeNext",
+    "outDir": "dist", "rootDir": ".", "strict": true, "noUncheckedIndexedAccess": false,
+    "experimentalDecorators": true, "emitDecoratorMetadata": true, "useDefineForClassFields": false,
+    "strictPropertyInitialization": false, "skipLibCheck": true, "esModuleInterop": true, "sourceMap": true
+  },
+  "include": ["src/**/*.ts", "test/**/*.ts"]
+}

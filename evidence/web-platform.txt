@@ -1,0 +1,24 @@
+Edge 159.0.4402.78 (headless)
+ĐẠT  LM Chọn nhiều file; file hỏng bị từ chối, không sập — Đã thêm 9 file, bỏ qua 1 file thiết bị này không phát được
+ĐẠT  SY Mất mạng: thích và tạo playlist vẫn được, giữ trên máy
+ĐẠT  PE Đổi 10 trang nhanh khi đang phát: vẫn một video, phát liền mạch — tiến 3.5 s trong 3.6 s, không nạp lại
+ĐẠT  MP Mini Player ở góc dưới bên phải — 360x203
+ĐẠT  SY Có mạng lại: tự gửi, máy chủ nhận đúng một lần
+ĐẠT  Q Thêm vào hàng đợi, phát tiếp theo, rồi phát
+ĐẠT  SY Hai thiết bị cùng sửa một playlist: không mất video của bên nào
+ĐẠT  AU Token truy cập hết hạn: làm mới một lần, trang vẫn chạy
+ĐẠT  Q Hết bài thì sang bài sau trong hàng đợi, kể cả khi ở trang khác
+ĐẠT  AU Phiên bị thu hồi: báo đăng nhập lại, giữ thay đổi, đăng nhập xong thì gửi
+ĐẠT  FS Vào ra toàn màn hình 5 lần: không nạp lại, không lùi vị trí
+ĐẠT  SUB Phụ đề tắt sẵn khi mở video
+ĐẠT  PE Bấm nhanh qua 6 video: chỉ video cuối phát
+ĐẠT  PE Từ video trong kho sang YouTube: video kho dừng, chỉ còn một nguồn
+ĐẠT  LM Phát thử từng định dạng — phát được: mp4, mov, mkv, webm, mp3, aac, m4a, wav, flac; không được: không có
+ĐẠT  LM Không gửi gì về file lên máy chủ
+ĐẠT  LM Tải lại trang: danh sách còn, báo cần chọn lại, không sập
+ĐẠT  MP YouTube sang Mini Player rồi quay lại: cùng một khung, không tải lại — khung 360x203, 1.0 → 3.9 s
+ĐẠT  SUB Phụ đề YouTube tắt sẵn
+ĐẠT  SUB Nút CC của YouTube vẫn bật được phụ đề
+ĐẠT  MP Đóng Mini Player: YouTube dừng hẳn
+ĐẠT  Q Tải lại trang: hàng đợi, bài và vị trí còn nguyên — 24 s → 22 s
+Tổng: 22/22 đạt

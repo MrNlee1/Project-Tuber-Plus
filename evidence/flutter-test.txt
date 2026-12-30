@@ -1,0 +1,188 @@
+00:00 +0: loading D:/YouTube no ads/app/test/ktv_test.dart
+00:00 +0: D:/YouTube no ads/app/test/ktv_test.dart: đọc liên kết YouTube, từ chối trang khác
+00:00 +1: D:/YouTube no ads/app/test/ktv_test.dart: chỉ thêm chữ karaoke khi còn thiếu
+00:00 +2: D:/YouTube no ads/app/test/ktv_test.dart: hết bài thì tự sang bài sau; hàng chờ hết thì dừng
+00:02 +3: D:/YouTube no ads/app/test/ktv_test.dart: hết bài thì tự sang bài sau; hàng chờ hết thì dừng
+00:02 +4: D:/YouTube no ads/app/test/ktv_test.dart: hết bài thì tự sang bài sau; hàng chờ hết thì dừng
+00:02 +5: D:/YouTube no ads/app/test/ktv_test.dart: hết bài thì tự sang bài sau; hàng chờ hết thì dừng
+00:02 +6: D:/YouTube no ads/app/test/layout_3_test.dart: desktop 1366: / dựng được, không tràn
+00:02 +7: D:/YouTube no ads/app/test/layout_3_test.dart: desktop 1366: / dựng được, không tràn
+00:03 +8: D:/YouTube no ads/app/test/layout_3_test.dart: desktop 1366: / dựng được, không tràn
+00:03 +9: D:/YouTube no ads/app/test/layout_2_test.dart: tablet 800: /ktv dựng được, không tràn
+00:03 +10: D:/YouTube no ads/app/test/ktv_test.dart: mở rộng sân khấu ẩn khung ứng dụng và không mở lại luồng
+00:03 +11: D:/YouTube no ads/app/test/ktv_test.dart: mở rộng sân khấu ẩn khung ứng dụng và không mở lại luồng
+00:03 +12: D:/YouTube no ads/app/test/ktv_test.dart: mở rộng sân khấu ẩn khung ứng dụng và không mở lại luồng
+00:03 +13: D:/YouTube no ads/app/test/ktv_test.dart: mở rộng sân khấu ẩn khung ứng dụng và không mở lại luồng
+00:03 +14: D:/YouTube no ads/app/test/ktv_test.dart: mở rộng sân khấu ẩn khung ứng dụng và không mở lại luồng
+00:03 +15: D:/YouTube no ads/app/test/ktv_test.dart: mở rộng sân khấu ẩn khung ứng dụng và không mở lại luồng
+00:03 +16: D:/YouTube no ads/app/test/layout_2_test.dart: tablet 800: /explore dựng được, không tràn
+00:03 +17: D:/YouTube no ads/app/test/layout_3_test.dart: desktop 1366: /shorts dựng được, không tràn
+00:03 +18: D:/YouTube no ads/app/test/layout_3_test.dart: desktop 1366: /shorts dựng được, không tràn
+00:03 +19: D:/YouTube no ads/app/test/ktv_test.dart: hàng chờ còn nguyên sau khi mở lại trang
+00:03 +20: D:/YouTube no ads/app/test/ktv_test.dart: hàng chờ còn nguyên sau khi mở lại trang
+00:03 +21: D:/YouTube no ads/app/test/ktv_test.dart: hàng chờ còn nguyên sau khi mở lại trang
+00:04 +22: D:/YouTube no ads/app/test/layout_3_test.dart: desktop 1366: /explore dựng được, không tràn
+00:04 +23: D:/YouTube no ads/app/test/layout_1_test.dart: mobile 360: /uploads dựng được, không tràn
+00:04 +24: D:/YouTube no ads/app/test/layout_2_test.dart: tablet 800: /history dựng được, không tràn
+00:04 +25: D:/YouTube no ads/app/test/ktv_test.dart: khi chưa có khóa API: hướng dẫn dán liên kết, không quay mãi
+00:04 +26: D:/YouTube no ads/app/test/ktv_test.dart: khi chưa có khóa API: hướng dẫn dán liên kết, không quay mãi
+00:04 +27: D:/YouTube no ads/app/test/ktv_test.dart: khi chưa có khóa API: hướng dẫn dán liên kết, không quay mãi
+00:04 +28: D:/YouTube no ads/app/test/ktv_test.dart: khi chưa có khóa API: hướng dẫn dán liên kết, không quay mãi
+00:04 +29: D:/YouTube no ads/app/test/layout_3_test.dart: desktop 1366: /history dựng được, không tràn
+00:04 +30: D:/YouTube no ads/app/test/layout_1_test.dart: mobile 360: /settings dựng được, không tràn
+00:04 +31: D:/YouTube no ads/app/test/layout_2_test.dart: tablet 800: /playlist/p1 dựng được, không tràn
+00:04 +32: D:/YouTube no ads/app/test/ktv_test.dart: khi có khóa API: kết quả YouTube nằm riêng và ghi rõ có thể có quảng cáo
+00:04 +33: D:/YouTube no ads/app/test/ktv_test.dart: khi có khóa API: kết quả YouTube nằm riêng và ghi rõ có thể có quảng cáo
+00:04 +34: D:/YouTube no ads/app/test/ktv_test.dart: khi có khóa API: kết quả YouTube nằm riêng và ghi rõ có thể có quảng cáo
+00:05 +35: D:/YouTube no ads/app/test/ktv_test.dart: khi có khóa API: kết quả YouTube nằm riêng và ghi rõ có thể có quảng cáo
+00:05 +36: D:/YouTube no ads/app/test/layout_2_test.dart: tablet 800: /likes dựng được, không tràn
+00:05 +37: D:/YouTube no ads/app/test/layout_2_test.dart: tablet 800: /likes dựng được, không tràn
+00:05 +38: D:/YouTube no ads/app/test/layout_1_test.dart: mobile 360: /upload dựng được, không tràn
+00:05 +39: D:/YouTube no ads/app/test/ktv_test.dart: đang xem video mà sang Karaoke hay Video ngắn: không ngắt, có khung nhỏ; chọn bài mới đổi
+00:05 +40: D:/YouTube no ads/app/test/ktv_test.dart: đang xem video mà sang Karaoke hay Video ngắn: không ngắt, có khung nhỏ; chọn bài mới đổi
+00:05 +41: D:/YouTube no ads/app/test/ktv_test.dart: đang xem video mà sang Karaoke hay Video ngắn: không ngắt, có khung nhỏ; chọn bài mới đổi
+00:05 +42: D:/YouTube no ads/app/test/ktv_test.dart: đang xem video mà sang Karaoke hay Video ngắn: không ngắt, có khung nhỏ; chọn bài mới đổi
+00:05 +43: D:/YouTube no ads/app/test/ktv_test.dart: đang xem video mà sang Karaoke hay Video ngắn: không ngắt, có khung nhỏ; chọn bài mới đổi
+00:05 +44: D:/YouTube no ads/app/test/ktv_test.dart: đang xem video mà sang Karaoke hay Video ngắn: không ngắt, có khung nhỏ; chọn bài mới đổi
+00:05 +45: D:/YouTube no ads/app/test/ktv_test.dart: đang xem video mà sang Karaoke hay Video ngắn: không ngắt, có khung nhỏ; chọn bài mới đổi
+00:05 +46: D:/YouTube no ads/app/test/ktv_test.dart: đang xem video mà sang Karaoke hay Video ngắn: không ngắt, có khung nhỏ; chọn bài mới đổi
+00:06 +47: D:/YouTube no ads/app/test/ktv_test.dart: đang xem video mà sang Karaoke hay Video ngắn: không ngắt, có khung nhỏ; chọn bài mới đổi
+00:06 +48: D:/YouTube no ads/app/test/ktv_test.dart: đang xem video mà sang Karaoke hay Video ngắn: không ngắt, có khung nhỏ; chọn bài mới đổi
+00:06 +49: D:/YouTube no ads/app/test/ktv_test.dart: đang xem video mà sang Karaoke hay Video ngắn: không ngắt, có khung nhỏ; chọn bài mới đổi
+00:06 +50: D:/YouTube no ads/app/test/ktv_test.dart: đang xem video mà sang Karaoke hay Video ngắn: không ngắt, có khung nhỏ; chọn bài mới đổi
+00:06 +51: D:/YouTube no ads/app/test/ktv_test.dart: đang xem video mà sang Karaoke hay Video ngắn: không ngắt, có khung nhỏ; chọn bài mới đổi
+00:06 +52: D:/YouTube no ads/app/test/ktv_test.dart: đang xem video mà sang Karaoke hay Video ngắn: không ngắt, có khung nhỏ; chọn bài mới đổi
+00:06 +53: D:/YouTube no ads/app/test/ktv_test.dart: đang xem video mà sang Karaoke hay Video ngắn: không ngắt, có khung nhỏ; chọn bài mới đổi
+00:06 +54: D:/YouTube no ads/app/test/ktv_test.dart: đang xem video mà sang Karaoke hay Video ngắn: không ngắt, có khung nhỏ; chọn bài mới đổi
+00:06 +55: D:/YouTube no ads/app/test/ktv_test.dart: đang xem video mà sang Karaoke hay Video ngắn: không ngắt, có khung nhỏ; chọn bài mới đổi
+00:06 +56: D:/YouTube no ads/app/test/ktv_test.dart: đang xem video mà sang Karaoke hay Video ngắn: không ngắt, có khung nhỏ; chọn bài mới đổi
+00:06 +57: D:/YouTube no ads/app/test/layout_3_test.dart: desktop 1366: /notifications dựng được, không tràn
+00:06 +58: D:/YouTube no ads/app/test/layout_3_test.dart: desktop 1366: /notifications dựng được, không tràn
+00:06 +59: D:/YouTube no ads/app/test/layout_2_test.dart: tablet 800: /login dựng được, không tràn
+00:06 +60: D:/YouTube no ads/app/test/layout_2_test.dart: tablet 800: /login dựng được, không tràn
+00:06 +61: D:/YouTube no ads/app/test/layout_3_test.dart: desktop 1366: /upload dựng được, không tràn
+00:06 +62: D:/YouTube no ads/app/test/layout_3_test.dart: desktop 1366: /upload dựng được, không tràn
+00:07 +63: D:/YouTube no ads/app/test/layout_2_test.dart: tablet 800: /channel/c1 dựng được, không tràn
+00:07 +64: D:/YouTube no ads/app/test/layout_2_test.dart: tablet 800: /channel/c1 dựng được, không tràn
+00:07 +65: D:/YouTube no ads/app/test/layout_3_test.dart: desktop 1366: /login dựng được, không tràn
+00:07 +66: D:/YouTube no ads/app/test/layout_3_test.dart: desktop 1366: /login dựng được, không tràn
+00:07 +67: D:/YouTube no ads/app/test/layout_2_test.dart: tablet 800: /watch/v1 dựng được, không tràn
+00:07 +68: D:/YouTube no ads/app/test/layout_2_test.dart: tablet 800: /watch/v1 dựng được, không tràn
+00:07 +69: D:/YouTube no ads/app/test/layout_2_test.dart: tablet 800: /watch/v1 dựng được, không tràn
+00:07 +70: D:/YouTube no ads/app/test/layout_2_test.dart: tablet 800: /watch/v1 dựng được, không tràn
+00:07 +71: D:/YouTube no ads/app/test/layout_3_test.dart: desktop 1366: /watch/v1 dựng được, không tràn
+00:07 +72: D:/YouTube no ads/app/test/layout_3_test.dart: desktop 1366: /watch/v1 dựng được, không tràn
+00:08 +73: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: / dựng được, không tràn
+00:08 +74: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: / dựng được, không tràn
+00:08 +75: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: / dựng được, không tràn
+00:08 +76: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: / dựng được, không tràn
+00:08 +77: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: / dựng được, không tràn
+00:08 +78: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: / dựng được, không tràn
+00:08 +79: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: / dựng được, không tràn
+00:08 +80: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: / dựng được, không tràn
+00:08 +81: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: / dựng được, không tràn
+00:08 +82: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: / dựng được, không tràn
+00:08 +83: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: / dựng được, không tràn
+00:08 +84: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: / dựng được, không tràn
+00:08 +85: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: / dựng được, không tràn
+00:08 +86: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: / dựng được, không tràn
+00:09 +87: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: / dựng được, không tràn
+00:09 +88: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: / dựng được, không tràn
+00:09 +89: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: / dựng được, không tràn
+00:09 +90: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: / dựng được, không tràn
+00:09 +91: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: / dựng được, không tràn
+00:09 +92: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: / dựng được, không tràn
+00:09 +93: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: / dựng được, không tràn
+00:09 +94: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: / dựng được, không tràn
+00:09 +95: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: / dựng được, không tràn
+00:09 +96: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: / dựng được, không tràn
+00:09 +97: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: / dựng được, không tràn
+00:10 +98: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: /ktv dựng được, không tràn
+00:10 +99: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: /shorts dựng được, không tràn
+00:10 +100: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: /shorts dựng được, không tràn
+00:10 +101: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: /shorts dựng được, không tràn
+00:10 +102: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: /shorts dựng được, không tràn
+00:10 +103: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: /shorts dựng được, không tràn
+00:10 +104: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: /shorts dựng được, không tràn
+00:10 +105: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: /shorts dựng được, không tràn
+00:10 +106: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: /shorts dựng được, không tràn
+00:10 +107: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: /shorts dựng được, không tràn
+00:10 +108: D:/YouTube no ads/app/test/player_test.dart: bộ nhớ đầy: vẫn đọc lại được trong phiên, chỉ báo một lần
+00:10 +109: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: /explore dựng được, không tràn
+00:10 +110: D:/YouTube no ads/app/test/player_test.dart: hẹn giờ tắt dừng phát đúng lúc; bỏ hẹn thì thôi
+00:11 +111: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: /subscriptions dựng được, không tràn
+00:11 +112: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: /subscriptions dựng được, không tràn
+00:11 +113: D:/YouTube no ads/app/test/queue_test.dart: 10 video chạy lần lượt rồi hết
+00:11 +114: D:/YouTube no ads/app/test/queue_test.dart: 10 video chạy lần lượt rồi hết
+00:11 +115: D:/YouTube no ads/app/test/queue_test.dart: 10 video chạy lần lượt rồi hết
+00:11 +116: D:/YouTube no ads/app/test/queue_test.dart: 10 video chạy lần lượt rồi hết
+00:11 +117: D:/YouTube no ads/app/test/queue_test.dart: 10 video chạy lần lượt rồi hết
+00:11 +118: D:/YouTube no ads/app/test/queue_test.dart: 10 video chạy lần lượt rồi hết
+00:11 +119: D:/YouTube no ads/app/test/queue_test.dart: 10 video chạy lần lượt rồi hết
+00:11 +120: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: /playlist/p1 dựng được, không tràn
+00:11 +121: D:/YouTube no ads/app/test/sync_test.dart: người khác đăng nhập: thay đổi của người trước không gửi nhầm, vẫn chờ chủ của nó
+00:11 +122: D:/YouTube no ads/app/test/queue_test.dart: đang phát lẻ: phát tiếp theo chen ngay sau, thêm vào nằm cuối
+00:12 +123: D:/YouTube no ads/app/test/queue_test.dart: đang phát lẻ: phát tiếp theo chen ngay sau, thêm vào nằm cuối
+00:12 +124: D:/YouTube no ads/app/test/queue_test.dart: đang phát lẻ: phát tiếp theo chen ngay sau, thêm vào nằm cuối
+00:12 +125: D:/YouTube no ads/app/test/queue_test.dart: đang phát lẻ: phát tiếp theo chen ngay sau, thêm vào nằm cuối
+00:12 +126: D:/YouTube no ads/app/test/queue_test.dart: đang phát lẻ: phát tiếp theo chen ngay sau, thêm vào nằm cuối
+00:12 +127: D:/YouTube no ads/app/test/queue_test.dart: đang phát lẻ: phát tiếp theo chen ngay sau, thêm vào nằm cuối
+00:12 +128: D:/YouTube no ads/app/test/queue_test.dart: đang phát lẻ: phát tiếp theo chen ngay sau, thêm vào nằm cuối
+00:12 +129: D:/YouTube no ads/app/test/queue_test.dart: đang phát lẻ: phát tiếp theo chen ngay sau, thêm vào nằm cuối
+00:12 +130: D:/YouTube no ads/app/test/queue_test.dart: đang phát lẻ: phát tiếp theo chen ngay sau, thêm vào nằm cuối
+00:12 +131: D:/YouTube no ads/app/test/queue_test.dart: đang phát lẻ: phát tiếp theo chen ngay sau, thêm vào nằm cuối
+00:12 +132: D:/YouTube no ads/app/test/queue_test.dart: đang phát lẻ: phát tiếp theo chen ngay sau, thêm vào nằm cuối
+00:12 +133: D:/YouTube no ads/app/test/queue_test.dart: đang phát lẻ: phát tiếp theo chen ngay sau, thêm vào nằm cuối
+00:12 +134: D:/YouTube no ads/app/test/queue_test.dart: đang phát lẻ: phát tiếp theo chen ngay sau, thêm vào nằm cuối
+00:12 +135: D:/YouTube no ads/app/test/tags_test.dart: file hỏng, cụt hay ngẫu nhiên: không lỗi, không treo
+00:12 +136: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: /uploads dựng được, không tràn
+00:12 +137: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: /uploads dựng được, không tràn
+00:12 +138: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: /uploads dựng được, không tràn
+00:12 +139: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: /uploads dựng được, không tràn
+00:12 +140: D:/YouTube no ads/app/test/queue_test.dart: đổi thứ tự và xóa mục ở giữa không làm đứt bài đang phát
+00:12 +141: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: /library dựng được, không tràn
+00:13 +142: D:/YouTube no ads/app/test/queue_test.dart: lặp cả hàng đợi quay về đầu; lặp một bài phát lại đúng bài
+00:13 +143: D:/YouTube no ads/app/test/queue_test.dart: lặp cả hàng đợi quay về đầu; lặp một bài phát lại đúng bài
+00:13 +144: D:/YouTube no ads/app/test/layout_4_test.dart: siêu rộng 2560: /search?q=abc dựng được, không tràn
+00:13 +145: D:/YouTube no ads/app/test/queue_test.dart: trộn giữ bài đang phát, tắt trộn trả lại thứ tự gốc kể cả mục thêm sau
+00:13 +146: D:/YouTube no ads/app/test/queue_test.dart: trộn giữ bài đang phát, tắt trộn trả lại thứ tự gốc kể cả mục thêm sau
+00:13 +147: D:/YouTube no ads/app/test/ui_test.dart: desktop có đủ mục sidebar; mobile có 5 mục bottom navigation
+00:13 +148: D:/YouTube no ads/app/test/ui_test.dart: desktop có đủ mục sidebar; mobile có 5 mục bottom navigation
+00:14 +149: D:/YouTube no ads/app/test/ui_test.dart: desktop có đủ mục sidebar; mobile có 5 mục bottom navigation
+00:14 +150: D:/YouTube no ads/app/test/ui_test.dart: desktop có đủ mục sidebar; mobile có 5 mục bottom navigation
+00:14 +151: D:/YouTube no ads/app/test/ui_test.dart: desktop có đủ mục sidebar; mobile có 5 mục bottom navigation
+00:14 +152: D:/YouTube no ads/app/test/ui_test.dart: desktop có đủ mục sidebar; mobile có 5 mục bottom navigation
+00:14 +153: D:/YouTube no ads/app/test/ui_test.dart: desktop có đủ mục sidebar; mobile có 5 mục bottom navigation
+00:15 +154: D:/YouTube no ads/app/test/ui_test.dart: desktop có đủ mục sidebar; mobile có 5 mục bottom navigation
+00:15 +155: D:/YouTube no ads/app/test/ui_test.dart: desktop có đủ mục sidebar; mobile có 5 mục bottom navigation
+00:15 +156: D:/YouTube no ads/app/test/ui_test.dart: desktop có đủ mục sidebar; mobile có 5 mục bottom navigation
+00:15 +157: D:/YouTube no ads/app/test/ui_test.dart: desktop có đủ mục sidebar; mobile có 5 mục bottom navigation
+00:15 +158: D:/YouTube no ads/app/test/ui_test.dart: desktop có đủ mục sidebar; mobile có 5 mục bottom navigation
+00:15 +159: D:/YouTube no ads/app/test/ui_test.dart: desktop có đủ mục sidebar; mobile có 5 mục bottom navigation
+00:16 +160: D:/YouTube no ads/app/test/ui_test.dart: desktop có đủ mục sidebar; mobile có 5 mục bottom navigation
+00:16 +161: D:/YouTube no ads/app/test/up_next_test.dart: video dài: hết thì sang video chưa xem, trang đổi theo, không quay vòng sớm
+00:16 +162: D:/YouTube no ads/app/test/up_next_test.dart: video dài: hết thì sang video chưa xem, trang đổi theo, không quay vòng sớm
+00:16 +163: D:/YouTube no ads/app/test/up_next_test.dart: video dài: hết thì sang video chưa xem, trang đổi theo, không quay vòng sớm
+00:16 +164: D:/YouTube no ads/app/test/up_next_test.dart: video dài: hết thì sang video chưa xem, trang đổi theo, không quay vòng sớm
+00:16 +165: D:/YouTube no ads/app/test/up_next_test.dart: video dài: hết thì sang video chưa xem, trang đổi theo, không quay vòng sớm
+00:16 +166: D:/YouTube no ads/app/test/up_next_test.dart: video dài: hết thì sang video chưa xem, trang đổi theo, không quay vòng sớm
+00:17 +167: D:/YouTube no ads/app/test/up_next_test.dart: video dài: hết thì sang video chưa xem, trang đổi theo, không quay vòng sớm
+00:18 +168: D:/YouTube no ads/app/test/up_next_test.dart: video dài: hết thì sang video chưa xem, trang đổi theo, không quay vòng sớm
+00:18 +169: D:/YouTube no ads/app/test/up_next_test.dart: video dài: hết thì sang video chưa xem, trang đổi theo, không quay vòng sớm
+00:18 +170: D:/YouTube no ads/app/test/ui_test.dart: khi app xuống nền, trình phát không bị dừng
+00:18 +171: D:/YouTube no ads/app/test/up_next_test.dart: mini player cũng chuyển tiếp mà không đổi trang
+00:18 +172: D:/YouTube no ads/app/test/up_next_test.dart: mini player cũng chuyển tiếp mà không đổi trang
+00:19 +173: D:/YouTube no ads/app/test/ui_test.dart: toàn màn hình và PiP: khung hình phủ kín cửa sổ
+00:20 +174: D:/YouTube no ads/app/test/up_next_test.dart: tắt công tắc hoặc đang gõ thì đứng yên
+00:20 +175: D:/YouTube no ads/app/test/ui_test.dart: trang chủ và tìm kiếm hiện sẵn video YouTube ở mục riêng, có ghi nguồn
+00:20 +176: D:/YouTube no ads/app/test/ui_test.dart: trang chủ và tìm kiếm hiện sẵn video YouTube ở mục riêng, có ghi nguồn
+00:20 +177: D:/YouTube no ads/app/test/up_next_test.dart: chỉ chuyển sang video liên quan, dù máy chủ xếp video lạ lên đầu
+00:21 +178: D:/YouTube no ads/app/test/up_next_test.dart: chỉ chuyển sang video liên quan, dù máy chủ xếp video lạ lên đầu
+00:22 +179: D:/YouTube no ads/app/test/ui_test.dart: đổi 10 trang nhanh khi đang phát: một phiên, không mở lại, không dừng
+00:22 +180: D:/YouTube no ads/app/test/ui_test.dart: đổi 10 trang nhanh khi đang phát: một phiên, không mở lại, không dừng
+00:24 +181: D:/YouTube no ads/app/test/ui_test.dart: mini YouTube: khung ở góc dưới phải, tối thiểu 200x200, là chính khung của trang xem
+00:25 +182: D:/YouTube no ads/app/test/ui_test.dart: vào ra toàn màn hình 10 lần không mở lại luồng
+00:26 +183: D:/YouTube no ads/app/test/ui_test.dart: tìm video ngắn: chỉ hiện video ngắn, bấm vào thì lướt trong đúng kết quả
+00:26 +184: D:/YouTube no ads/app/test/ui_test.dart: hết phiên: hiện thông báo đăng nhập lại kèm số thay đổi đang giữ
+00:26 +185: D:/YouTube no ads/app/test/ui_test.dart: nút phụ đề báo rõ khi video không có phụ đề
+00:27 +186: All tests passed!

@@ -1,0 +1,77 @@
+# Tính năng theo nền tảng và giới hạn
+
+**Đã thử**: chạy thật, có bằng chứng. **Chưa thử**: có mã, chưa chạy trên nền tảng đó. **Không**: chưa làm.
+
+| Tính năng | Web (Edge) | Windows | Android | iOS | macOS |
+|---|---|---|---|---|---|
+| Build | Đã thử | Đã thử | Build được, chưa cài lên máy | Chưa build | Chưa build |
+| Phát video HLS | Đã thử | Đã thử | Chưa thử | Chưa thử | Chưa thử |
+| Phát khi thu nhỏ/chạy nền | Chưa thử khi ẩn tab | Đã thử | Chưa thử | Chưa thử | Chưa thử |
+| Picture-in-Picture | Đã thử | Đã thử | Chưa thử | Không | Không |
+| Điều khiển qua hệ thống | Có siêu dữ liệu, chưa thử nút | Đã thử | Chưa thử | Chưa thử | Chưa thử |
+| Màn hình khóa | Chưa thử | Chưa thử | Chưa thử | Chưa thử | Không áp dụng |
+| Tai nghe Bluetooth thật | Chưa thử | Chưa thử | Chưa thử | Chưa thử | Chưa thử |
+| Video YouTube | Đã thử với khóa thật | Mở YouTube bên ngoài | Trình phát nhúng, chưa thử | Trình phát nhúng, chưa thử | Trình phát nhúng, chưa thử |
+
+## YouTube
+
+- Ứng dụng không hiển thị quảng cáo của riêng mình. Video YouTube **vẫn có thể có quảng cáo** do YouTube chèn; ứng dụng không chặn hay gỡ.
+- Không phát nền, không tải xuống, không lấy luồng từ YouTube.
+- Tìm kiếm YouTube cần khóa YouTube Data API của bạn. Mặc định 100 lượt tìm mỗi ngày cho cả hệ thống.
+- Khi hiện kết quả YouTube, trình duyệt tải ảnh từ `i.ytimg.com` và có thể tải phông cho emoji từ `fonts.gstatic.com`. Khi phát, trình phát kết nối tới máy chủ của YouTube/Google.
+
+- Trang chủ hiện danh sách phổ biến ở Việt Nam (không tốn lượt tìm). Danh sách do YouTube chọn, không theo sở thích từng người. Đổi vùng bằng `YOUTUBE_REGION`.
+- Trang tìm kiếm và phòng KTV: mỗi từ khóa mới, bộ lọc mới hoặc lần bấm "Xem thêm từ YouTube" tốn một lượt.
+- Chỉ hiện video công khai, cho nhúng, không giới hạn tuổi, không chặn ở vùng đã chọn. Chưa kiểm tra bản quyền từng video.
+- Video YouTube vào được lịch sử, yêu thích, playlist và hàng đợi. Máy chủ chỉ lưu mã video và siêu dữ liệu, làm mới hoặc xóa trong 30 ngày.
+- Phụ đề YouTube tắt sẵn; bật bằng nút CC của YouTube.
+
+- Video ngắn YouTube: API không có cờ "Shorts", nên khi tìm, máy chủ chỉ giữ video có trong danh sách Shorts của chính kênh đó, không đoán theo tỉ lệ hay độ dài. Video chưa xác nhận được thì không hiện. Cách đọc danh sách này không có trong tài liệu chính thức của YouTube nên có thể đổi. Tìm video ngắn tốn một lượt tìm.
+- Trên trình phát YouTube, thao tác vuốt thuộc về YouTube. Muốn chuyển video thì vuốt ở dải tên bên dưới, bấm nút mũi tên, hoặc để hết video.
+- Video tự phát tiếp luôn liên quan đến video vừa xem: cùng kênh, trùng thẻ hoặc trùng chủ đề trong tiêu đề; trong kho còn tính cùng danh mục. Không có video liên quan thì dừng. YouTube đã bỏ danh sách "video liên quan" khỏi API, nên máy chủ tự chọn từ 50 video mới nhất của cùng kênh và bảng phổ biến cùng danh mục (4 đơn vị hạn mức, không tốn lượt tìm). Kết quả có thể khác gợi ý trên youtube.com.
+- Video YouTube dài hơn 60 giây tự chuyển khi hết: người dùng thử tay trên trình duyệt thường ngày 30/12/2026 và báo chạy tốt. Bộ test tự động chưa kiểm được, vì YouTube ngắt luồng quanh giây 60 trong trình duyệt tự động.
+- Tự chuyển tiếp chạy cho video ngắn, video dài và YouTube, tắt được bằng công tắc. Không chuyển khi đang gõ. Với YouTube, chỉ chuyển khi ứng dụng đang hiện; không phát nền. Trong ứng dụng, video YouTube thu nhỏ vẫn nhìn thấy được.
+
+## Hát Karaoke
+
+- Bài trong kho của bạn hát không quảng cáo. Bài từ YouTube phát bằng trình phát chính thức và có thể có quảng cáo.
+- Kho hiện chỉ có video mẫu, chưa có bài karaoke nào. Cần tải lên bài bạn có quyền dùng.
+- Chưa có: chấm điểm, micro và tiếng vang, đổi tông, dùng điện thoại làm điều khiển.
+- Rời trang KTV thì bài đang hát thu nhỏ và phát tiếp; đóng khung thu nhỏ là dừng.
+- Mới thử trên Web.
+
+## File trên máy
+
+- File chỉ nằm trên máy, không tự tải lên máy chủ và không vào đồng bộ.
+- Trên web phải chọn lại file sau khi tải lại trang, vì trình duyệt không cho giữ quyền đọc.
+- Đã phát được trên Edge: MP4, MOV, MKV, WebM, MP3, AAC, M4A, WAV, FLAC (mỗi loại một file mẫu). Trình duyệt và thiết bị khác chưa thử.
+- Tên bài, ca sĩ, album đọc được từ MP3, FLAC, M4A, WAV, OGG, Opus. Ảnh bìa mới có trên web; bản Windows và Android chưa hiện. Ảnh bìa trong file OGG/Opus chưa được thử.
+
+## Chưa làm
+
+- Truyền lên TV.
+- Tải nội dung về xem ngoại tuyến trên web.
+- YouTube thu nhỏ trên Android: rời trang thì đóng.
+- Phụ đề tự chọn từ máy chỉ dùng cho lần xem đó.
+
+## Kỹ thuật
+
+- Đăng xuất một thiết bị từ xa có hiệu lực ngay ở yêu cầu kế tiếp của thiết bị đó.
+- Cửa sổ nổi cho YouTube cần trình duyệt có Document Picture-in-Picture (Chrome, Edge trên máy tính) và phải bấm nút; trình duyệt không cho trang web tự mở khi đổi tab. Lúc chuyển qua lại, video tải lại và tiếp từ đúng vị trí, nên YouTube có thể chèn quảng cáo của họ.
+- Trên trình duyệt máy tính, sang tab khác thì video trong kho vẫn phát tiếp. Trên điện thoại và ứng dụng cài đặt, nội dung không có quyền phát nền vẫn dừng.
+- Bộ nhớ trình duyệt đầy: thay đổi vẫn gửi lên máy chủ, nhưng phần chưa gửi mất khi đóng trang. Ứng dụng có báo.
+
+- Tải lên MP4/WebM, phát bằng HLS. Chưa sinh DASH.
+- App cài đặt không tự đổi chất lượng theo mạng.
+- Liên kết media đã phát ra còn hiệu lực tối đa 24 giờ sau khi video chuyển sang riêng tư.
+- Có gửi báo cáo vi phạm, chưa có màn hình cho quản trị viên xử lý.
+- Chưa có quên mật khẩu, xác minh email, bảng số liệu và cảnh báo.
+- Trang chủ, tìm kiếm và video liên quan chấm điểm trên toàn bộ video. Đã đo ở 10.000 video; nhiều hơn đáng kể thì cần thu hẹp tập ứng viên trước.
+- `flutter analyze` đang bỏ qua cảnh báo API cũ (`deprecated_member_use`).
+- Bước lint của gói `webview_flutter_android` bị tắt khi build release vì công cụ lint tự lỗi với JDK 17. Lint của app vẫn chạy.
+
+## Pháp lý
+
+- Chưa tra cứu nhãn hiệu "TuBer Plus". Tên này gần với "YouTube" nên có nguy cơ bị phản đối; nên hỏi luật sư trước khi phát hành.
+- Người tải lên phải xác nhận quyền. Hệ thống không tự nhận diện nội dung vi phạm bản quyền.
+- Cần tự soạn điều khoản sử dụng, chính sách quyền riêng tư và quy trình gỡ nội dung.

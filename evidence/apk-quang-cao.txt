@@ -1,0 +1,12 @@
+app-arm64-v8a-release.apk 79 tệp · phát hiện: 1
+    lib/arm64-v8a/libmpv.so ['doubleclick-time']
+app-armeabi-v7a-release.apk 79 tệp · phát hiện: 1
+    lib/armeabi-v7a/libmpv.so ['doubleclick-time']
+app-x86_64-release.apk 79 tệp · phát hiện: 1
+    lib/x86_64/libmpv.so ['doubleclick-time']
+app-release.aab 108 tệp · phát hiện: 3
+    base/lib/arm64-v8a/libmpv.so ['doubleclick-time']
+    base/lib/armeabi-v7a/libmpv.so ['doubleclick-time']
+    base/lib/x86_64/libmpv.so ['doubleclick-time']
+    libmpv-2.dll [b'doubleclick-time']
+Windows 33 tệp · phát hiện: 1

@@ -1,0 +1,67 @@
+
+> tuber-plus-backend@0.1.0 test
+> npm run build && node --test --test-concurrency=4 "dist/test/unit/*.test.js" && node scripts/run-e2e.mjs
+
+
+> tuber-plus-backend@0.1.0 build
+> tsc -p tsconfig.json
+
+✔ mật khẩu: băm có muối, đúng/sai (430.2754ms)
+✔ token media: đúng video, hết hạn, bị sửa (1.8353ms)
+✔ thang chất lượng: không phóng to, đúng tỉ lệ, số chẵn (2.217ms)
+✔ phụ đề: SRT sang VTT, bỏ thẻ, từ chối rác (1.9237ms)
+✔ tách từ khóa tiếng Việt, loại toán tử (7.4867ms)
+✔ thời lượng ISO 8601 (0.5921ms)
+✔ YouTube: chỉ nhận video được phép phát ở đây (0.615ms)
+✔ YouTube: video ngắn là video dọc, tối đa 3 phút (0.2243ms)
+✔ YouTube: video tiếp theo phải liên quan (1.1729ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3215.5994
+Đã chạy migration: 001_init.sql, 002_library_sync.sql
+API: http://127.0.0.1:58801 · tài liệu: http://127.0.0.1:58801/docs
+✔ đăng ký: từ chối mật khẩu ngắn, email trùng, trường lạ (507.9267ms)
+✔ đăng nhập đúng/sai cho cùng một thông báo (1365.7587ms)
+✔ refresh xoay vòng; dùng lại token cũ thì thu hồi cả chuỗi (241.7162ms)
+✔ hai tab làm mới cùng lúc, hoặc mất phản hồi giữa chừng: không bị đăng xuất (389.1707ms)
+✔ danh sách phiên, đăng xuất một thiết bị (437.5348ms)
+✔ đăng xuất làm refresh token mất hiệu lực (139.8711ms)
+✔ JWT giả (alg none, chữ ký sai) bị từ chối (6.7484ms)
+✔ header bảo mật và CORS (2.7828ms)
+✔ xóa tài khoản cần mật khẩu và xóa luôn video (1177.245ms)
+✔ đồng bộ hai thiết bị: yêu thích, playlist, theo dõi, vị trí xem (3986.2448ms)
+✔ thông báo khi kênh theo dõi có video mới (1046.9296ms)
+✔ playlist: riêng tư, người khác không sửa được (170.0969ms)
+✔ bình luận: thêm, chủ kênh xóa được, người lạ thì không (1111.0107ms)
+✔ đề xuất: theo sở thích, tắt cá nhân hóa, đặt lại, xóa và tắt lịch sử (4845.2049ms)
+✔ YouTube: chỉ trả siêu dữ liệu, hết hạn mức báo rõ (36.0884ms)
+✔ ngoại tuyến lâu rồi gửi một lượt; gửi lại không chạy hai lần (474.0431ms)
+✔ hai thiết bị sửa cùng playlist: không mất phần của ai (477.5014ms)
+✔ thao tác cũ đến muộn không đè lên thay đổi mới (777.8942ms)
+✔ đồng hồ thiết bị lệch một ngày vẫn đúng thứ tự (158.7457ms)
+✔ hàng đợi của thiết bị khác xem được, của mình không bị ghi đè (152.4261ms)
+✔ từ chối dữ liệu xấu, không động vào dữ liệu người khác (193.7879ms)
+✔ yêu thích: tìm, sắp xếp, trộn hai nguồn, không trùng (864.4269ms)
+✔ quyền: hết hạn cấp phép thì ẩn, nội dung cấp phép mặc định không phát nền; video ngắn do người đăng chọn (854.3134ms)
+✔ MP4 720p: HLS nhiều mức, segment và thumbnail tải được (2094.1805ms)
+✔ video dọc thành video ngắn; WebM không tiếng vẫn xử lý được (886.3958ms)
+✔ từ chối: file giả, playlist độc hại, thiếu xác nhận quyền, chưa đăng nhập (417.4952ms)
+✔ quyền riêng tư: video private, sửa/xóa của người khác, media không ký (870.923ms)
+✔ lượt xem: phải xem thật, không cộng dồn, không khai khống (3836.0405ms)
+✔ phụ đề: thêm, tải về, từ chối rác và mã ngôn ngữ xấu (1169.1342ms)
+✔ báo cáo bản quyền và xóa video (1109.6559ms)
+✔ tìm kiếm: không dấu, gõ dở, sai chính tả nhẹ, ký tự đặc biệt, không lộ video ẩn (1132.5988ms)
+✔ tên bắt đầu bằng Đ hoặc chữ hoa có dấu: tìm được cả video lẫn kênh (1120.7005ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12818.5706

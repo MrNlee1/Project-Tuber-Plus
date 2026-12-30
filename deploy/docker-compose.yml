@@ -1,0 +1,40 @@
+# docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
+services:
+  db:
+    image: postgres:18
+    environment: { POSTGRES_USER: tuber, POSTGRES_DB: tuber, POSTGRES_PASSWORD: "${DB_PASSWORD:?}" }
+    volumes: ["pg:/var/lib/postgresql"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U tuber"], interval: 5s, retries: 20 }
+    restart: unless-stopped
+  redis:
+    image: redis:8
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes: ["redis:/data"]
+    restart: unless-stopped
+  api: &app
+    build: ../backend
+    environment: &env
+      WORKER_MODE: api
+      DATABASE_URL: "postgres://tuber:${DB_PASSWORD:?}@db:5432/tuber"
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: "${JWT_SECRET:?}"
+      MEDIA_SECRET: "${MEDIA_SECRET:?}"
+      PUBLIC_BASE_URL: "${PUBLIC_BASE_URL:?}"
+      CORS_ORIGINS: "${CORS_ORIGINS:?}"
+      YOUTUBE_API_KEY: "${YOUTUBE_API_KEY:-}"
+      TRUST_PROXY: 1
+    volumes: ["media:/data"]
+    depends_on: { db: { condition: service_healthy }, redis: { condition: service_started } }
+    restart: unless-stopped
+  worker:
+    <<: *app
+    environment: { <<: *env, WORKER_MODE: worker }
+    healthcheck: { disable: true }
+  web:
+    image: caddy:2
+    ports: ["80:80", "443:443"]
+    environment: { API_HOST: "${API_HOST:?}", WEB_HOST: "${WEB_HOST:?}" }
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "../app/build/web-release:/srv:ro", "caddy:/data"]
+    depends_on: [api]
+    restart: unless-stopped
+volumes: { pg: {}, redis: {}, media: {}, caddy: {} }

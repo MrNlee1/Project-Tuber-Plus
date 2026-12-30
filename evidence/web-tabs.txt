@@ -1,0 +1,11 @@
+Edge 159.0.4402.78
+ĐẠT  Điện thoại: khung hình ghim trên, danh sách ở dưới
+ĐẠT  Trang phát hai cột: khung hình, danh sách kết hợp, video liên quan — khung 1195x672
+ĐẠT  YouTube: kéo thanh thời gian ở trang Đang phát thì tua thật, kể cả đoạn chưa tải — 1 → 265/377 s
+ĐẠT  YouTube: mở cửa sổ nổi, trình phát trong trang dừng, chỉ một nơi phát — từ 0.7 s
+ĐẠT  Video trong kho: đi hết các mục, không ngắt — 13 mục, 0.7 → 10.5 s
+ĐẠT  Video trong kho: sang tab trình duyệt khác vẫn phát — 10.5 → 13.1 s
+ĐẠT  YouTube: đi hết các mục, không ngắt, không tải lại — 13 mục, 2.2 → 11.8 s
+ĐẠT  Đóng cửa sổ: trang phát tiếp đúng chỗ — 10.0 → 10.0 s
+ĐẠT  Vào Video ngắn lúc đang xem: chờ bấm, bấm thì mới đổi
+Tổng: 9/9 đạt

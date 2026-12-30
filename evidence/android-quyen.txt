@@ -1,0 +1,8 @@
+package: app.tuberplus.tuber_plus
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.WAKE_LOCK'
+uses-permission: name='android.permission.FOREGROUND_SERVICE'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK'
+uses-permission: name='android.permission.POST_NOTIFICATIONS'
+permission: app.tuberplus.tuber_plus.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+uses-permission: name='app.tuberplus.tuber_plus.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'

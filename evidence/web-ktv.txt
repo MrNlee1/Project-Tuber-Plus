@@ -1,0 +1,10 @@
+ĐẠT  Tìm không dấu trong kho và hát ngay
+ĐẠT  Lời bài hát tự bật — true
+ĐẠT  Thêm bài thứ hai vào hàng chờ
+ĐẠT  Mở rộng sân khấu, bài không bị phát lại từ đầu
+ĐẠT  Hết bài tự chuyển sang bài sau
+ĐẠT  Hát từ kho: không kết nối máy chủ lạ — localhost:5173, localhost:8080, i.ytimg.com, fonts.gstatic.com
+ĐẠT  Tìm bài thật trên YouTube rồi hát — 20 kết quả; đang hát: Diễm Xưa - Karaoke Guitar - Tone Nam
+ĐẠT  Dán liên kết YouTube, phát bằng trình phát chính thức — www.youtube-nocookie.com, 1.9 s
+ĐẠT  Rời trang: bài đang hát thu nhỏ, cùng một khung; đóng thì dừng hẳn
+Tổng: 9/9 đạt
