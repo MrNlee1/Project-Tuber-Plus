@@ -79,7 +79,7 @@ class Player extends ChangeNotifier with WidgetsBindingObserver {
     // Engine gốc không tự đổi mức theo mạng: "Tự động" chọn 720p, hoặc mức cao nhất thấp hơn.
     return v.renditions.firstWhere((r) => (int.tryParse(r.name.replaceAll('p', '')) ?? 0) <= 720, orElse: () => v.renditions.last).url;
   }
-  MediaInfo _info(VideoDetail v, Duration? d) => MediaInfo(id: v.id, title: v.title, artist: v.channel.name, art: v.thumb, duration: d, session: session, audio: v.kind == 'audio', background: v.background);
+  MediaInfo _info(VideoDetail v, Duration? d) => MediaInfo(id: v.id, title: v.title, artist: v.channel.name, art: v.thumb, duration: d, session: session, audio: v.kind == 'audio', background: v.background, sound: v.background ? v.audioUrl : null);
 
   Future<void> open(VideoDetail v, {bool loop = false, bool resume = true}) async {
     if (v.youtube ? yt == null || !canEmbed : v.hlsUrl == null) return;
@@ -193,6 +193,9 @@ class Player extends ChangeNotifier with WidgetsBindingObserver {
   static bool get staysOpen => kIsWeb && !const {TargetPlatform.android, TargetPlatform.iOS}.contains(defaultTargetPlatform);
   void setFullscreen(bool on) { fullscreen = on; native.setFullscreen(on); notifyListeners(); }
 
+  String? _ytHidden;
+  bool _toldYt = false;
+
   // Hẹn giờ tắt
   Timer? _sleep;
   DateTime? sleepAt;
@@ -227,7 +230,13 @@ class Player extends ChangeNotifier with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) return;
+    if (state == AppLifecycleState.resumed) {
+      // YouTube không cho phát nền: nói rõ một lần, để người dùng không tưởng ứng dụng lỗi.
+      if (_ytHidden != null && _ytHidden == session && !_toldYt) { _toldYt = true; onNotice?.call('YouTube không cho phát khi tắt màn hình hoặc ẩn ứng dụng. Nội dung trong kho và File trên máy vẫn phát tiếp.'); }
+      _ytHidden = null;
+      return;
+    }
+    if (video?.youtube == true && this.state.playing && !staysOpen) _ytHidden = session;
     _flush();
     // Nội dung không có quyền phát nền thì dừng khi app ẩn. YouTube không cho phát nền: trên web trình duyệt và trình phát của YouTube tự lo, trong ứng dụng cài đặt thì dừng ở đây.
     final v = video;

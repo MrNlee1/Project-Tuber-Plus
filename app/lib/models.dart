@@ -61,7 +61,7 @@ class Subtitle {
 
 class VideoDetail extends Video {
   VideoDetail.of(super.j)
-      : description = j['description'] ?? '', liked = j['liked'] ?? false, isOwner = j['isOwner'] ?? false, hlsUrl = j['playback']?['hlsUrl'],
+      : description = j['description'] ?? '', liked = j['liked'] ?? false, isOwner = j['isOwner'] ?? false, hlsUrl = j['playback']?['hlsUrl'], audioUrl = j['playback']?['audioUrl'],
         renditions = [for (final r in j['playback']?['renditions'] ?? []) Rendition(r['name'], r['height'], r['url'])],
         subtitles = [for (final s in j['playback']?['subtitles'] ?? []) Subtitle(s['lang'], s['label'], s['url'])],
         rights = j['rightsBasis'] ?? '', rightsNote = j['rightsNote'] ?? '', super.of();
@@ -70,6 +70,9 @@ class VideoDetail extends Video {
   final String description, rights, rightsNote;
   final bool isOwner;
   final String? hlsUrl;
+
+  /// File chỉ có tiếng, chỉ có khi nội dung được phép phát nền.
+  final String? audioUrl;
   final List<Rendition> renditions;
   final List<Subtitle> subtitles;
   bool liked;

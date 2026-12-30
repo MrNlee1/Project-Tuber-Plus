@@ -10,7 +10,7 @@ import { config } from './config.js';
 import { checkMediaToken } from './security.js';
 
 const TYPES: Record<string, string> = {
-  m3u8: 'application/vnd.apple.mpegurl', m4s: 'video/iso.segment', mp4: 'video/mp4', jpg: 'image/jpeg', vtt: 'text/vtt; charset=utf-8',
+  m3u8: 'application/vnd.apple.mpegurl', m4s: 'video/iso.segment', mp4: 'video/mp4', m4a: 'audio/mp4', jpg: 'image/jpeg', vtt: 'text/vtt; charset=utf-8',
 };
 const typeOf = (f: string) => TYPES[f.split('.').pop()!] ?? 'application/octet-stream';
 
@@ -50,6 +50,9 @@ export class Storage {
     }
   }
 
+  /** Đường dẫn trên đĩa; null khi media nằm ở S3. */
+  localDir(videoId: string): string | null { return this.s3 ? null : join(this.root, 'videos', videoId); }
+
   async removeVideo(videoId: string) {
     if (!/^[0-9a-f-]{36}$/.test(videoId)) throw new Error('videoId không hợp lệ');
     if (!this.s3) return rm(join(this.root, 'videos', videoId), { recursive: true, force: true });
@@ -63,7 +66,7 @@ export class Storage {
   /** GET /media/<token>/<videoId>/<file> */
   handler = async (req: Request, res: Response, next: NextFunction) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') return next();
-    const m = /^\/([0-9a-f-]+)\/([0-9a-f-]{36})\/((?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(?:m3u8|m4s|mp4|jpg|vtt))$/.exec(req.path);
+    const m = /^\/([0-9a-f-]+)\/([0-9a-f-]{36})\/((?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+\.(?:m3u8|m4s|mp4|m4a|jpg|vtt))$/.exec(req.path);
     if (!m || !checkMediaToken(m[1], m[2])) return void res.status(403).json({ statusCode: 403, message: 'Liên kết media không hợp lệ hoặc đã hết hạn' });
     res.setHeader('Content-Type', typeOf(m[3]));
     res.setHeader('Cache-Control', 'public, max-age=43200, immutable');

@@ -2,18 +2,19 @@ Edge giả lập điện thoại Android 390x844, bản chia sẻ, quy tắc t�
 ĐẠT  Không có mã thì không vào được; dữ liệu cũng bị chặn
 ĐẠT  Tìm bằng giọng nói (bộ nhận giọng giả lập): nói xong ra trang kết quả
 ĐẠT  Trang chủ vừa màn hình
-ĐẠT  Ẩn trang, trình duyệt dừng hình (giả lập): tiếng phát tiếp đúng chỗ, mở lại thì hình về — 2.0 → 3.1 (nền) → 3.1 s
 ĐẠT  Không mất mã: địa chỉ giữ mã, chép sang trình duyệt khác vẫn vào, manifest không cookie vẫn có mã, nhập mã bằng tay
 ĐẠT  Đăng ký, đăng nhập, còn đăng nhập sau khi tải lại
 ĐẠT  YouTube: phát, thanh nút, bài sau, cài đặt
+ĐẠT  Tiếng chạy riêng ngay từ đầu, hình câm chạy khớp; ẩn trang thì tiếng không ngắt, mở lại thì hình về đúng chỗ — nền 5.0 s, tiếng chạy 5.0 s; mở lại lệch 0.03 s
 ĐẠT  Yêu thích và bình luận qua link chia sẻ
 ĐẠT  YouTube: toàn màn hình, rồi thu nhỏ và đi các mục vẫn phát
 ĐẠT  Video trong kho: phát, đổi chất lượng, phụ đề — 1280x720
 ĐẠT  Trình duyệt chấp nhận là ứng dụng cài được; địa chỉ mở mang mã; biểu tượng tải được
+LỖI  Hết bài lúc trang đang ẩn: tự sang bài sau, vẫn có tiếng — page.evaluate: TypeError: Cannot read properties of null (reading 'currentTime')
 ĐẠT  Vuốt xuống: video trong kho thu về thanh nhỏ, vẫn phát — 0.7 → 1.5 s
-ĐẠT  File nhạc trong máy: chọn và phát
 ĐẠT  Từ trang chủ sang Video ngắn: video cũ dừng, video ngắn phát ngay không cần bấm — 0.9 s
+ĐẠT  File nhạc trong máy: chọn và phát
 ĐẠT  YouTube: vuốt xuống ở thanh nút để thu nhỏ, vẫn phát — 0.6 → 1.3 s
 ĐẠT  Karaoke ở thanh dưới: mở phòng hát
 ĐẠT  Trang chỉ gọi địa chỉ của link, YouTube và Google, không gọi về localhost:8080
-Tổng: 17/17 đạt
+Tổng: 17/18 đạt

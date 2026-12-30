@@ -85,3 +85,5 @@
 - Vuốt xuống để thu nhỏ: khung YouTube tự nhận mọi thao tác chạm bên trong nó, nên với YouTube phải vuốt ở dải trên cùng, thanh nút hoặc nội dung bên dưới.
 - Tìm bằng giọng nói cần Chrome, Edge hoặc Safari; trình duyệt chuyển tiếng nói tới Google, Microsoft hoặc Apple. Trong app cài trên iPhone có thể không dùng được, khi đó dùng micro của bàn phím.
 - iPhone chỉ cài được bản web từ Safari, không có file cài riêng. File APK ký bằng khóa thử nghiệm của máy này.
+- Trên điện thoại, video trong kho phát tiếng từ file riêng `audio.m4a`, hình câm chạy theo, nên tắt màn hình chỉ dừng hình. File này chỉ được cấp cho nội dung có quyền phát nền. Media đặt ở S3 xử lý trước bản này chưa có file tiếng, phải tải lên lại.
+- Mới kiểm bằng trình duyệt giả lập ẩn trang; chưa kiểm trên iPhone thật khi khóa máy.

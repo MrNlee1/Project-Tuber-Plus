@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { config } from './config.js';
 
@@ -65,9 +65,21 @@ export async function transcode(input: string, outDir: string, p: Probe): Promis
   await run(config.ffmpeg, ['-y', '-v', 'error', ...SAFE_INPUT, '-ss', String(Math.min(p.durationS * 0.2, 30)), '-i', input, '-frames:v', '1',
     '-vf', p.width >= p.height ? 'scale=640:360:force_original_aspect_ratio=increase,crop=640:360' : 'scale=405:720:force_original_aspect_ratio=increase,crop=404:720',
     '-q:v', '4', join(outDir, 'thumb.jpg')], 60_000);
+  if (p.hasAudio) await run(config.ffmpeg, ['-y', '-v', 'error', ...SAFE_INPUT, '-i', input, '-map', '0:a:0', '-vn', '-map_metadata', '-1', '-c:a', 'aac', '-b:a', '128k', '-ac', '2', '-ar', '48000', '-movflags', '+faststart', join(outDir, 'audio.m4a')], Math.max(600_000, p.durationS * 5_000));
   const master = await readFile(join(outDir, 'hls', 'master.m3u8'), 'utf8');
   if (!master.includes('#EXT-X-STREAM-INF')) throw new Error('Playlist HLS không hợp lệ');
   return rs;
+}
+
+/** Tạo audio.m4a cho video đã xử lý từ trước, chép nguyên tiếng từ HLS do chính máy chủ tạo. false: video không có tiếng. */
+export async function audioFromHls(dir: string, rendition: string): Promise<boolean> {
+  const src = join(dir, 'hls', rendition, 'index.m3u8'), only = ['-protocol_whitelist', 'file', '-allowed_extensions', 'ALL'];
+  const j = JSON.parse(await run(config.ffprobe, ['-v', 'error', ...only, '-show_streams', '-of', 'json', src], 60_000));
+  if (!j.streams.some((s: any) => s.codec_type === 'audio')) return false;
+  const tmp = join(dir, `audio-${process.pid}.tmp.m4a`);
+  await run(config.ffmpeg, ['-y', '-v', 'error', ...only, '-i', src, '-map', '0:a:0', '-vn', '-c:a', 'copy', '-movflags', '+faststart', tmp], 600_000);
+  await rename(tmp, join(dir, 'audio.m4a'));
+  return true;
 }
 
 /** Chuẩn hóa SRT/VTT thành WebVTT sạch; ném lỗi khi không có cue nào. */

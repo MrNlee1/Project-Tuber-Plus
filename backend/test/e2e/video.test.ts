@@ -6,6 +6,8 @@ test('MP4 720p: HLS nhiều mức, segment và thumbnail tải được', async 
   const u = await newUser(); const v = await upload(u, 'land.mp4', { tags: 'Thử, HLS' });
   assert.deepEqual(v.playback.renditions.map((r: any) => r.name), ['720p', '480p', '360p']);
   assert.equal(v.kind, 'video'); assert.deepEqual(v.tags, ['thử', 'hls']); assert.ok(Math.abs(v.durationS - 6) < 0.2);
+  const sound = await fetch(v.playback.audioUrl, { headers: { range: 'bytes=0-99' } }); // điện thoại phát file này khi tắt màn hình
+  assert.equal(sound.status, 206); assert.equal(sound.headers.get('content-type'), 'audio/mp4');
   const master = await (await fetch(v.playback.hlsUrl)).text();
   assert.equal(master.match(/#EXT-X-STREAM-INF/g)?.length, 3);
   const pl = new URL(master.split('\n').find((l) => l.trim().endsWith('index.m3u8'))!.trim(), v.playback.hlsUrl);

@@ -14,12 +14,15 @@ class EngineState {
 }
 
 class MediaInfo {
-  const MediaInfo({required this.id, required this.title, required this.artist, this.art, this.duration, this.session, this.audio = false, this.background = false});
+  const MediaInfo({required this.id, required this.title, required this.artist, this.art, this.duration, this.session, this.audio = false, this.background = false, this.sound});
   final String id, title, artist;
 
   /// Chỉ có tiếng; và nội dung có quyền phát khi ứng dụng bị ẩn hoặc tắt màn hình.
   final bool audio, background;
   final String? art, session;
+
+  /// Địa chỉ file tiếng riêng của video, để điện thoại phát tiếp khi tắt màn hình.
+  final String? sound;
   final Duration? duration;
 }
 

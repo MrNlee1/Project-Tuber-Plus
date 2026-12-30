@@ -49,8 +49,23 @@ async function voice() {
 }
 async function hide() {
   const p = await open('nen', phone); await p.touchscreen.tap(195, 30);
-  const vis = (v) => p.evaluate((v) => { Object.defineProperty(document, 'visibilityState', { value: v, configurable: true }); Object.defineProperty(document, 'hidden', { value: v === 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); if (v === 'hidden') { const e = document.querySelector('video'), stop = () => { if (document.visibilityState === 'hidden') e.pause(); }; e.pause(); e.addEventListener('playing', stop); } }, v);
-  await check('NỀN', 'Ẩn trang, trình duyệt dừng hình (giả lập): tiếng phát tiếp đúng chỗ, mở lại thì hình về', async () => { await hash(p, `#/watch/${own.id}`); await lib(p, 2); const a = await video(p); await vis('hidden'); const b = await until(async () => { const v = await video(p); return v?.tag === 'AUDIO' && !v.paused && v.t > a.t + 1 && v; }, 'tiếng phát nền', 12000); ok(b.t < a.t + 10, 'nhảy chỗ'); await vis('visible'); const c = await until(async () => { const v = await p.evaluate(() => { const x = document.querySelector('video'), y = document.querySelector('body > audio'); return { t: x.currentTime, p: x.paused, a: y.paused }; }); return !v.p && v.a && v.t > b.t - 1 && v; }, 'hình về', 12000); return `${a.t.toFixed(1)} → ${b.t.toFixed(1)} (nền) → ${c.t.toFixed(1)} s`; }, p);
+  const vis = (v) => p.evaluate((v) => {
+    // Màn hình tắt thì trình duyệt không vẽ khung nào nữa: giữ lại mọi yêu cầu vẽ tới khi hiện lại.
+    if (v === 'hidden') { window.raf0 ??= window.requestAnimationFrame.bind(window); window.cho = []; window.requestAnimationFrame = (f) => window.cho.push(f); } else { window.requestAnimationFrame = window.raf0; for (const f of window.cho.splice(0)) window.raf0(f); }
+    Object.defineProperty(document, 'visibilityState', { value: v, configurable: true }); Object.defineProperty(document, 'hidden', { value: v === 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); if (v === 'hidden') { const e = document.querySelector('video'), stop = () => { if (document.visibilityState === 'hidden') e.pause(); }; e.pause(); e.addEventListener('playing', stop); } }, v);
+  const both = () => p.evaluate(() => { const x = document.querySelector('video'), y = document.querySelector('body > audio'); return { t: x?.currentTime ?? 0, p: x?.paused ?? true, m: x?.muted ?? true, at: y.currentTime, ap: y.paused, am: y.muted, src: y.currentSrc, d: y.duration }; });
+  await check('NỀN', 'Tiếng chạy riêng ngay từ đầu, hình câm chạy khớp; ẩn trang thì tiếng không ngắt, mở lại thì hình về đúng chỗ', async () => {
+    await hash(p, `#/watch/${own.id}`); await lib(p, 2);
+    const a = await until(async () => { const v = await both(); return !v.ap && !v.am && v.m && !v.p && Math.abs(v.t - v.at) < .35 && /audio\.m4a/.test(v.src) && v; }, 'tiếng riêng, hình khớp');
+    await vis('hidden'); const t0 = Date.now(); await p.waitForTimeout(5000); const b = await both(), ran = b.at - a.at, real = (Date.now() - t0) / 1000;
+    ok(!b.ap && b.p && Math.abs(ran - real) < .8, `tiếng nền ${JSON.stringify(b)}`);
+    await vis('visible'); const c = await until(async () => { const v = await both(); return !v.p && !v.ap && Math.abs(v.t - v.at) < .35 && v; }, 'hình về khớp tiếng');
+    return `nền ${real.toFixed(1)} s, tiếng chạy ${ran.toFixed(1)} s; mở lại lệch ${Math.abs(c.t - c.at).toFixed(2)} s`;
+  }, p);
+  await check('NỀN', 'Hết bài lúc trang đang ẩn: tự sang bài sau, vẫn có tiếng', async () => {
+    const old = (await both()).src; await vis('hidden'); await p.evaluate(() => { const y = document.querySelector('body > audio'); y.currentTime = y.duration - 1; });
+    const v = await until(async () => { const v = await both(); return v.src !== old && !v.ap && v.at > 1 && v; }, 'bài sau có tiếng', 20000); ok(v.p, 'hình vẫn chạy khi ẩn'); await vis('visible');
+    await until(async () => { const v = await both(); return !v.p && !v.ap && Math.abs(v.t - v.at) < .35; }, 'hình bài sau'); }, p);
 }
 async function install() {
   if (process.env.NGOAI) return;

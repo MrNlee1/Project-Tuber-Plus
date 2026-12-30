@@ -18,7 +18,7 @@ import { config } from './config.js';
 import { Db, Row } from './infra.js';
 import { keyedHash, mediaUrl } from './security.js';
 import { Storage } from './storage.js';
-import { probe, transcode, writeSubtitle } from './transcode.js';
+import { audioFromHls, probe, transcode, writeSubtitle } from './transcode.js';
 
 /** Cột dùng chung cho mọi danh sách video. */
 export const V = `v.id,v.title,v.category,v.tags,v.kind,v.status,v.visibility,v.duration_s,v.width,v.height,v.view_count,v.like_count,
@@ -103,6 +103,7 @@ export class VideoService implements OnApplicationBootstrap, OnModuleDestroy {
     this.worker = new Worker('transcode', async (job) => this.process(job.data.videoId, job.data.file), {
       connection: conn, concurrency: Number(process.env.TRANSCODE_CONCURRENCY ?? 1), lockDuration: 120_000,
     });
+    void this.backfillAudio().catch((e) => console.error('audio', e.message));
     this.worker.on('error', (e) => console.error('worker', e.message));
     this.worker.on('failed', async (job, e) => {
       console.error('transcode', job?.data.videoId, e.message);
@@ -142,15 +143,25 @@ export class VideoService implements OnApplicationBootstrap, OnModuleDestroy {
       await this.storage.putDir(videoId, out);
       const kind = p.height > p.width && p.durationS <= 180 ? 'short' : 'video';
       const done = await this.db.one(
-        `UPDATE videos SET status='ready',duration_s=$2,width=$3,height=$4,renditions=$5,kind=$6,error=NULL,
+        `UPDATE videos SET status='ready',duration_s=$2,width=$3,height=$4,renditions=$5,kind=$6,audio_file=$7,error=NULL,
           published_at=CASE WHEN visibility='public' THEN coalesce(published_at,now()) END WHERE id=$1 RETURNING visibility`,
-        [videoId, p.durationS, p.width, p.height, JSON.stringify(rs), kind],
+        [videoId, p.durationS, p.width, p.height, JSON.stringify(rs), kind, p.hasAudio],
       );
       if (!done) await this.storage.removeVideo(videoId); // đã bị xóa trong lúc xử lý
       else if (done.visibility === 'public') await this.notify(videoId);
       await rm(file, { force: true });
     } finally {
       await rm(out, { recursive: true, force: true });
+    }
+  }
+
+  /** Video xử lý trước khi có file tiếng riêng: tạo bù lần lượt, không đụng file cũ. */
+  private async backfillAudio() {
+    for (const v of await this.db.q(`SELECT id,renditions FROM videos WHERE status='ready' AND audio_file IS NULL`)) {
+      const dir = this.storage.localDir(v.id), r = v.renditions?.[0]?.name;
+      if (!dir || !r) continue;
+      try { await this.db.q('UPDATE videos SET audio_file=$2 WHERE id=$1', [v.id, await audioFromHls(dir, r)]); }
+      catch (e: any) { console.warn(`Chưa tạo được file tiếng cho video ${v.id}: ${e.message}`); }
     }
   }
 
@@ -162,7 +173,7 @@ export class VideoService implements OnApplicationBootstrap, OnModuleDestroy {
 
   /** Lấy video nếu người gọi được phép xem; video riêng tư trả 404 để không lộ sự tồn tại. */
   async visible(id: string, userId?: string): Promise<Row> {
-    const r = await this.db.one(`SELECT ${V},v.description,v.renditions,v.rights_basis,v.rights_note,c.owner_id FROM videos v JOIN channels c ON c.id=v.channel_id WHERE v.id=$1`, [id]);
+    const r = await this.db.one(`SELECT ${V},v.description,v.renditions,v.audio_file,v.rights_basis,v.rights_note,c.owner_id FROM videos v JOIN channels c ON c.id=v.channel_id WHERE v.id=$1`, [id]);
     if (!r || (r.owner_id !== userId && (r.visibility === 'private' || r.status !== 'ready' || (r.license_expires_at && r.license_expires_at < new Date())))) throw new NotFoundException('Không tìm thấy video');
     return r;
   }
@@ -188,6 +199,7 @@ export class VideoService implements OnApplicationBootstrap, OnModuleDestroy {
       rightsBasis: r.rights_basis, rightsNote: r.rights_note, isOwner: r.owner_id === userId,
       playback: r.status !== 'ready' ? null : {
         hlsUrl: mediaUrl(id, 'hls/master.m3u8'),
+        ...(r.audio_file && r.allow_background ? { audioUrl: mediaUrl(id, 'audio.m4a') } : {}), // chỉ cho nội dung có quyền phát nền
         renditions: r.renditions.map((q: any) => ({ ...q, url: mediaUrl(id, `hls/${q.name}/index.m3u8`) })),
         subtitles: subs.map((s) => ({ ...s, url: mediaUrl(id, `subs/${s.lang}.vtt`) })),
       },
