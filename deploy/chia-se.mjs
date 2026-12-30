@@ -90,8 +90,8 @@ const funnel = async () => {
   const host = me.Self.DNSName.replace(/\.$/, ''), t = spawn(exe, ['funnel', `http://127.0.0.1:${PORT}`], { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
   kids.push(t); let log = ''; for (const o of [t.stdout, t.stderr]) o.on('data', (d) => { log += d; const m = /https:\/\/login\.tailscale\.com\/\S+/.exec(String(d)); if (m) console.log(`Mở trang này một lần để cho phép Funnel: ${m[0]}`); });
   t.on('exit', (c) => { console.error(`Tailscale Funnel đã đóng (mã ${c}). ${log.trim().slice(-500)}`); stop(1); });
-  for (let i = 0; i < 75; i++) { await sleep(4000); try { if ((await dns.resolve4(host)).length && /Press Ctrl\+C|Available on the internet/i.test(log)) return `https://${host}`; } catch {/* tên mới cần ít phút */} }
-  throw new Error(`Địa chỉ ${host} chưa có trên internet sau 5 phút.`);
+  for (let i = 0; i < 900; i++) { await sleep(4000); try { if ((await dns.resolve4(host)).length && /Press Ctrl\+C|Available on the internet/i.test(log)) return `https://${host}`; } catch {/* tên mới cần ít phút */} }
+  throw new Error(`Địa chỉ ${host} chưa có trên internet sau 1 giờ.`);
 };
 const healthy = async (port) => { try { return (await fetch(`http://127.0.0.1:${port}/health`)).ok; } catch { return false; } };
 const wait = async (port, what) => { for (let i = 0; i < 150; i++) { if (await healthy(port)) return; await new Promise((x) => setTimeout(x, 200)); } throw new Error(`${what} không khởi động được`); };
