@@ -67,6 +67,20 @@ async function hide() {
     const v = await until(async () => { const v = await both(); return v.src !== old && !v.ap && v.at > 1 && v; }, 'bài sau có tiếng', 20000); ok(v.p, 'hình vẫn chạy khi ẩn'); await vis('visible');
     await until(async () => { const v = await both(); return !v.p && !v.ap && Math.abs(v.t - v.at) < .35; }, 'hình bài sau'); }, p);
 }
+async function free() {
+  const p = await open('nhac', phone); await p.touchscreen.tap(195, 30);
+  const au = () => p.evaluate(() => { const y = document.querySelector('body > audio'); return { t: y.currentTime, p: y.paused, m: y.muted, src: y.currentSrc, d: y.duration }; });
+  await check('NHẠC', 'Nhạc tự do: tìm, mở album, phát thật; ẩn trang vẫn phát và tự sang bài sau', async () => {
+    await hash(p, '#/free-music?q=piano'); const r = await call('GET', '/free-music?q=piano'), a = await Promise.all(r.items.slice(0, 6).map((x) => call('GET', `/free-music/${encodeURIComponent(x.id)}`))), x = a.find((y) => y.tracks.length > 2 && y.tracks[0].durationS > 20); ok(x, 'không có album');
+    await says(p, /Tìm album|CC BY/); await p.waitForTimeout(1500); await shot(p, '63-dt-nhac-tu-do');
+    await hash(p, `#/free-music/${encodeURIComponent(x.id)}`); await says(p, /Giấy phép CC/, 20000); await shot(p, '64-dt-album'); await touch(p, 'Phát tất cả');
+    const b = await until(async () => { const v = await au(); return v.src.includes('archive.org') && !v.p && !v.m && v.t > 1 && v; }, 'phát nhạc', 25000); await shot(p, '65-dt-dang-phat-nhac');
+    await p.evaluate(() => { for (const [k, v] of [['visibilityState', 'hidden'], ['hidden', true]]) Object.defineProperty(document, k, { value: v, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); window.requestAnimationFrame = () => 0; });
+    await p.waitForTimeout(3000); const c = await au(); ok(!c.p && c.t > b.t + 2, 'nhạc dừng khi ẩn');
+    await p.evaluate(() => { const y = document.querySelector('body > audio'); y.currentTime = y.duration - 1.5; });
+    const d = await until(async () => { const v = await au(); return v.src !== c.src && !v.p && v.t > .5 && v; }, 'bài sau', 25000); return `${x.title}: ${c.t.toFixed(1)} s khi ẩn, bài sau ${d.t.toFixed(1)} s`;
+  }, p);
+}
 async function install() {
   if (process.env.NGOAI) return;
   await check('iPHONE', 'Không mất mã: địa chỉ giữ mã, chép sang trình duyệt khác vẫn vào, manifest không cookie vẫn có mã, nhập mã bằng tay', async () => {
@@ -80,8 +94,8 @@ async function install() {
   });
   await check('CÀI', 'Trình duyệt chấp nhận là ứng dụng cài được; địa chỉ mở mang mã; biểu tượng tải được', async () => { const p = await open('cai', phone), cdp = await p.context().newCDPSession(p); await p.waitForTimeout(1500); const e = (await cdp.send('Page.getInstallabilityErrors')).installabilityErrors.map((x) => x.errorId).filter((x) => x !== 'in-incognito'); ok(!e.length, `lỗi cài: ${e}`); const m = await cdp.send('Page.getAppManifest'); ok(!m.errors.length && JSON.parse(m.data).start_url === `/?ma=${process.env.MA}`, 'manifest'); ok((await fetch(`${WEB}/icons/Icon-512.png`)).status === 200, 'biểu tượng'); const out = await (await fetch(`${WEB}/manifest.json`)).text(); ok(!out.includes(process.env.MA), 'lộ mã cho người chưa vào cửa'); ok((await fetch(`${WEB}/TuBer-Plus.apk`)).status === 403, 'APK phải cần mã'); await says(p, /Dùng như một ứng dụng|Cài ứng dụng/); await touch(p, 'Cài ứng dụng'); await p.waitForTimeout(700); await shot(p, '61-dt-cai-ung-dung'); });
 }
-await Promise.all([door(), watch(), member(), voice(), hide(), install()]);
-await check('LINK', 'Trang chỉ gọi địa chỉ của link, YouTube và Google, không gọi về localhost:8080', async () => { const bad = [...hosts].filter((h) => h !== new URL(WEB).host && h !== new URL(process.env.CONG ?? WEB).host && !/(youtube|youtube-nocookie|ytimg|google|gstatic|googleapis|ggpht|doubleclick|googleusercontent|googlevideo)\.[a-z.]+$/.test(h)); ok(!bad.length, String(bad)); });
+await Promise.all([door(), watch(), member(), voice(), hide(), free(), install()]);
+await check('LINK', 'Trang chỉ gọi địa chỉ của link, YouTube, Google và kho nhạc archive.org, không gọi về localhost:8080', async () => { const bad = [...hosts].filter((h) => h !== new URL(WEB).host && h !== new URL(process.env.CONG ?? WEB).host && !/(archive|youtube|youtube-nocookie|ytimg|google|gstatic|googleapis|ggpht|doubleclick|googleusercontent|googlevideo)\.[a-z.]+$/.test(h)); ok(!bad.length, String(bad)); });
 await browser.close();
 const n = results.filter((r) => r.ok).length;
 writeFileSync(new URL(process.env.NGOAI ? '../evidence/web-netlify.txt' : process.env.IP ? '../evidence/web-internet.txt' : '../evidence/web-phone.txt', import.meta.url), 'Edge giả lập điện thoại Android 390x844, bản chia sẻ, quy tắc tự phát của trình duyệt thật\n' + results.map((r) => `${r.ok ? 'ĐẠT ' : 'LỖI '} ${r.name}${r.note ? ` — ${r.note}` : ''}`).join('\n') + `\nTổng: ${n}/${results.length} đạt\n`);

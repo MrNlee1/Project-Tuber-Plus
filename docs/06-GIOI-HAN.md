@@ -87,3 +87,5 @@
 - iPhone chỉ cài được bản web từ Safari, không có file cài riêng. File APK ký bằng khóa thử nghiệm của máy này.
 - Trên điện thoại, video trong kho phát tiếng từ file riêng `audio.m4a`, hình câm chạy theo, nên tắt màn hình chỉ dừng hình. File này chỉ được cấp cho nội dung có quyền phát nền. Media đặt ở S3 xử lý trước bản này chưa có file tiếng, phải tải lên lại.
 - Mới kiểm bằng trình duyệt giả lập ẩn trang; chưa kiểm trên iPhone thật khi khóa máy.
+- Nhạc tự do lấy từ Internet Archive, chỉ hai bộ Netlabels và Free Music Archive có giấy phép Creative Commons (`backend/src/free-music.ts`). Không cần khóa. Gần như không có nhạc Việt. Phần lớn giấy phép là phi thương mại (NC): nếu kinh doanh ứng dụng thì phải bỏ nguồn này hoặc lọc lại.
+- Điện thoại phát thẳng file của archive.org nên họ thấy địa chỉ mạng của người nghe; lúc họ quá tải thì bài phát chậm hoặc lỗi. Bài đã lưu chỉ nằm trên thiết bị, không đồng bộ.

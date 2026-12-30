@@ -60,3 +60,4 @@ Nâng cấp trên dự án có sẵn, không viết lại. Sao lưu trước khi
 | Danh sách kết hợp không có video ngắn | Máy chủ và ứng dụng cùng lọc; video dưới 3 phút được hỏi lại với YouTube | `core.test.ts`, `up_next_test`, `web-controls` |
 | Bản chia sẻ một link | Web và API chung địa chỉ, có mã vào cửa (`deploy/chia-se.mjs`) | `web-phone`, `web/50` đến `web/57` |
 | Dùng trên điện thoại | Karaoke ở thanh dưới, tìm bằng giọng nói, vuốt xuống để thu nhỏ, tiếng phát tiếp khi ẩn trang, cài như ứng dụng, file APK | `mobile_test`, `web-phone`, `web/58` đến `web/61` |
+| Nhạc tự do, nghe khi khóa máy | Tìm album Creative Commons, phát cả album, lưu bài trên máy, hiện giấy phép | `library.test.ts`, `free_music_test`, `web-phone`, `web/63` đến `web/65` |

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../app_state.dart';
+import 'free_music.dart';
 import '../models.dart';
 import 'voice_button.dart';
 import 'widgets.dart';
@@ -59,7 +60,7 @@ class _SearchPageState extends State<SearchPage> {
       ]))) else
         Expanded(child: PagedVideos(key: ValueKey('$q|$sort|$duration'), onTap: shorts ? openShort : null,
             fetch: (l, o) => api.videos('/search', {'q': q, 'sort': sort, 'duration': duration, 'limit': l, 'offset': o, 'kind': shorts ? 'short' : 'video', if (music) 'category': 'music'}),
-            header: shorts || music ? null : Loader<List>(key: ValueKey(q), live: false, load: () async => (await api.get('/search', {'q': q, 'limit': 1}))['channels'], builder: (_, cs, _) => Column(children: [for (final c in cs) ListTile(contentPadding: const EdgeInsets.symmetric(horizontal: 24), leading: Avatar(c['name'], size: 44), title: Text(c['name']), subtitle: Text('${fmtCount(c['subscriberCount'])} người theo dõi'), onTap: () => context.push('/channel/${c['id']}'))])),
+            header: shorts ? null : music ? FreeMusicStrip(q: q) : Loader<List>(key: ValueKey(q), live: false, load: () async => (await api.get('/search', {'q': q, 'limit': 1}))['channels'], builder: (_, cs, _) => Column(children: [for (final c in cs) ListTile(contentPadding: const EdgeInsets.symmetric(horizontal: 24), leading: Avatar(c['name'], size: 44), title: Text(c['name']), subtitle: Text('${fmtCount(c['subscriberCount'])} người theo dõi'), onTap: () => context.push('/channel/${c['id']}'))])),
             // Mỗi trang tìm YouTube tốn một lượt trong hạn mức ngày nên không tự tải thêm.
             youtube: YouTubeSection(key: ValueKey('yt$q|$sort|$duration'), path: '/youtube/search', onTap: shorts ? openShort : null, query: {'q': q, 'sort': sort, 'duration': shorts ? null : duration, if (shorts || music) 'kind': widget.kind}),
             empty: Message(Icons.search_off, 'Không tìm thấy $what nào cho "$q" trong kho TuBer Plus.'))),

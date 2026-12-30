@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'api.dart';
+import 'free_music.dart';
 import 'ktv.dart';
 import 'local_media.dart';
 import 'models.dart';
@@ -19,6 +20,7 @@ SyncQueue sync = SyncQueue();
 UpNext upNext = UpNext();
 YouTubeRelated ytRelated = YouTubeRelated();
 LocalMedia local = LocalMedia();
+FreeMusic freeMusic = FreeMusic();
 final themeMode = ValueNotifier(ThemeMode.dark);
 
 /// Thông báo ngắn từ phần không có giao diện (hàng đợi, đồng bộ). Khung ứng dụng hiển thị.
@@ -35,7 +37,7 @@ void wire() {
     ..onNotice = notice
     ..onTick = (() => queue.mark())
     ..onSkip = ((d) => player.owner == 'ktv' ? (d > 0 ? ktv.next() : ktv.replay()) : upNext.step(d))
-    ..onProgress = ((v, pos) { if (v.source == 'local') { local.progress(v.id, pos); } else { Lib.progress(v, pos); }})
+    ..onProgress = ((v, pos) { if (v.source == 'local') { local.progress(v.id, pos); } else if (v.syncs) { Lib.progress(v, pos); }})
     ..onSubLang = ((l) { api.store.write('subLang', l).ignore(); Lib.setting('subLang', l); });
   api.addListener(_account);
 }
@@ -57,6 +59,9 @@ void _account() {
 Future<VideoDetail> resolveVideo(Video v) async {
   switch (v.source) {
     case 'local': return local.resolve(v.id);
+    case 'free':
+      if (!(v.url ?? '').startsWith('https://archive.org/download/')) throw ApiError(404, 'địa chỉ nhạc không hợp lệ');
+      return VideoDetail.of({...v.json, 'playback': {'hlsUrl': v.url}});
     case 'youtube':
       final d = VideoDetail.of({...v.json, 'positionS': v.positionS});
       if (api.signedIn) {
@@ -68,4 +73,4 @@ Future<VideoDetail> resolveVideo(Video v) async {
 }
 
 /// Trang xem của một video.
-String pageOf(Video v) => switch (v.source) { 'youtube' => '/youtube/${v.id}', 'local' => '/now', _ => '/watch/${v.id}' };
+String pageOf(Video v) => switch (v.source) { 'youtube' => '/youtube/${v.id}', 'local' || 'free' => '/now', _ => '/watch/${v.id}' };

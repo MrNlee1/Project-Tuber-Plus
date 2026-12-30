@@ -69,8 +69,9 @@ class VideoMenu extends StatelessWidget {
   Widget build(BuildContext context) => PopupMenuButton<void>(tooltip: 'Tùy chọn khác', icon: const Icon(Icons.more_vert, size: 20), padding: EdgeInsets.zero, itemBuilder: (_) => [
         PopupMenuItem(onTap: () { queue.playNext(v); toast(context, 'Sẽ phát tiếp theo'); }, child: const Text('Phát tiếp theo')),
         PopupMenuItem(onTap: () { queue.add(v); toast(context, 'Đã thêm vào hàng đợi'); }, child: const Text('Thêm vào hàng đợi')),
-        if (v.source != 'local') PopupMenuItem(onTap: () => saveToPlaylist(context, v), child: const Text('Lưu vào playlist')),
-        if (v.source != 'local') PopupMenuItem(onTap: () { if (requireLogin(context)) { Lib.like(v, true); toast(context, 'Đã thêm vào yêu thích'); } }, child: const Text('Thêm vào yêu thích')),
+        if (v.syncs) PopupMenuItem(onTap: () => saveToPlaylist(context, v), child: const Text('Lưu vào playlist')),
+        if (v.syncs) PopupMenuItem(onTap: () { if (requireLogin(context)) { Lib.like(v, true); toast(context, 'Đã thêm vào yêu thích'); } }, child: const Text('Thêm vào yêu thích')),
+        if (v.free) PopupMenuItem(onTap: () => freeMusic.toggle(v), child: Text(freeMusic.has(v.id) ? 'Bỏ lưu bài này' : 'Lưu bài này')),
         if (v.share) PopupMenuItem(onTap: () => shareVideo(context, v), child: const Text('Sao chép liên kết')),
         if (v.youtube) PopupMenuItem(onTap: () => openYouTube(v.url ?? 'https://www.youtube.com/watch?v=${v.id}'), child: const Text('Mở trên YouTube')),
       ]);
@@ -79,7 +80,7 @@ class VideoMenu extends StatelessWidget {
 const _reasons = {'subscribed': 'Từ kênh bạn theo dõi', 'topic': 'Giống chủ đề bạn hay xem', 'category': 'Danh mục bạn quan tâm'};
 
 void openVideo(BuildContext c, Video v) {
-  if (v.source == 'local') { queue.playNow(v); c.push('/now'); return; }
+  if (!v.syncs) { queue.playNow(v); c.push('/now'); return; }
   if (v.youtube) { c.push(v.kind == 'short' ? '/shorts?v=${v.id}' : '/youtube/${v.id}', extra: v); return; }
   if (v.status != 'ready') { toast(c, v.status == 'failed' ? 'Video này xử lý thất bại' : 'Video đang được xử lý'); return; }
   c.push(v.kind == 'short' ? '/shorts?v=${v.id}' : '/watch/${v.id}');

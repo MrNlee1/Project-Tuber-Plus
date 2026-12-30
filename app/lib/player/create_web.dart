@@ -179,7 +179,7 @@ class WebEngine extends Engine {
   }
 
   void _load(web.HTMLMediaElement el, String url, double s) {
-    final file = url.startsWith('blob:') || el == _audio && url == _sound;
+    final file = url.startsWith('blob:') || el == _audio && (url == _sound || (_info?.audio ?? false) && !url.contains('.m3u8'));
     if (!file || el == _video) { _hls?.destroy(); _hls = null; }
     if (file) {
       el.src = url;

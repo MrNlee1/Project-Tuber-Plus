@@ -2,6 +2,7 @@ import 'package:flutter/material.dart' hide Thumb;
 import 'package:go_router/go_router.dart';
 
 import '../app_state.dart';
+import 'free_music.dart';
 import '../models.dart';
 import '../player/player.dart';
 import 'local.dart';
@@ -54,14 +55,14 @@ class _NowPageState extends State<NowPage> {
     if (v.youtube) return const AspectRatio(aspectRatio: 16 / 9, child: StageAnchor());
     if (v.kind != 'audio') return AspectRatio(aspectRatio: 16 / 9, child: player.fullscreen || player.pip ? const ColoredBox(color: Colors.black) : const PlayerBox());
     final s = Theme.of(context).colorScheme;
-    return AspectRatio(aspectRatio: 1.6, child: DecoratedBox(decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [s.primary, s.surfaceContainerHigh])), child: v.thumb == null ? const Icon(Icons.music_note, size: 96, color: Colors.white70) : ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.network(v.thumb!, fit: BoxFit.cover))));
+    return AspectRatio(aspectRatio: 1.6, child: DecoratedBox(decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [s.primary, s.surfaceContainerHigh])), child: v.thumb == null ? const Icon(Icons.music_note, size: 96, color: Colors.white70) : ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.network(v.thumb!, fit: BoxFit.cover, frameBuilder: (_, child, frame, _) => frame == null ? const Center(child: Icon(Icons.music_note, size: 96, color: Colors.white70)) : child, errorBuilder: (_, _, _) => const Center(child: Icon(Icons.music_note, size: 96, color: Colors.white70))))));
   }
 
-  bool _fav(VideoDetail v) => v.source == 'local' ? local.find(v.id)?.favorite ?? false : v.liked;
-  void _toggleFav(VideoDetail v) { if (v.source == 'local') { final x = local.find(v.id); if (x != null) local.favorite(x); } else { toggleLike(context, v, () => setState(() {})); } }
+  bool _fav(VideoDetail v) => v.free ? freeMusic.has(v.id) : v.source == 'local' ? local.find(v.id)?.favorite ?? false : v.liked;
+  void _toggleFav(VideoDetail v) { if (v.free) { freeMusic.toggle(v); } else if (v.source == 'local') { final x = local.find(v.id); if (x != null) local.favorite(x); } else { toggleLike(context, v, () => setState(() {})); } }
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(listenable: Listenable.merge([player, queue, local]), builder: (context, _) {
+  Widget build(BuildContext context) => ListenableBuilder(listenable: Listenable.merge([player, queue, local, freeMusic]), builder: (context, _) {
         final v = player.video, s = player.state, muted = Theme.of(context).colorScheme.onSurfaceVariant;
         if (v == null) return Message(Icons.music_off_outlined, queue.items.isEmpty ? 'Chưa phát gì.' : 'Hàng đợi còn ${queue.items.length} mục.', action: queue.items.isEmpty ? 'Tìm nhạc' : 'Phát tiếp hàng đợi', onAction: queue.items.isEmpty ? () => context.go('/music') : queue.resume);
         final controls = Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -89,6 +90,7 @@ class _NowPageState extends State<NowPage> {
             const RepeatButton(),
           ]),
           Row(children: [IconButton(tooltip: player.muted ? 'Bật tiếng' : 'Tắt tiếng', onPressed: player.toggleMute, icon: Icon(player.muted ? Icons.volume_off : Icons.volume_up)), Expanded(child: Slider(value: player.muted ? 0 : player.volume, onChanged: player.setVolume))]),
+          if (v.album case final a?) TextButton(style: TextButton.styleFrom(padding: EdgeInsets.zero), onPressed: () => context.push('/free-music/${Uri.encodeComponent(a['id'])}'), child: Text('${a['title']} · ${a['license']}', maxLines: 1, overflow: TextOverflow.ellipsis)),
           Text(v.youtube ? 'Video YouTube phát trong khung chính thức. ${player.canFloat ? 'Muốn xem khi sang tab khác, bấm Cửa sổ nổi.' : 'YouTube dừng khi tắt màn hình; đây là quy định của YouTube.'}' : v.background ? 'Nội dung này phát tiếp khi bạn sang ứng dụng khác hoặc tắt màn hình.' : Player.staysOpen ? 'Sang tab khác vẫn phát tiếp. Đóng trang thì dừng.' : 'Nội dung này không có quyền phát nền, sẽ dừng khi bạn rời ứng dụng.', style: TextStyle(color: muted, fontSize: 12.5)),
         ]);
         return LayoutBuilder(builder: (context, b) {
@@ -162,6 +164,7 @@ class MusicPage extends StatelessWidget {
             IconButton(tooltip: 'Tìm nhạc', onPressed: () => context.push('/search?k=music'), icon: const Icon(Icons.search)),
             IconButton(tooltip: 'Đang phát', onPressed: () => context.push('/now'), icon: const Icon(Icons.graphic_eq)),
           ]),
+          const FreeMusicStrip(),
           ListenableBuilder(listenable: local, builder: (context, _) { final a = [for (final x in local.items) if (x.audio) x]; return a.isEmpty ? const SizedBox.shrink() : Column(children: [const SourceTitle('Nhạc trên máy', 'Chỉ nằm trên thiết bị này'), for (final x in a.take(8)) LocalTile(x, among: a)]); }),
         ]),
         fetch: (l, o) => api.videos('/feed', {'limit': l, 'offset': o, 'category': 'music', 'kind': 'video'}),

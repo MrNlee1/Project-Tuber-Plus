@@ -1,20 +1,21 @@
 Edge giả lập điện thoại Android 390x844, bản chia sẻ, quy tắc tự phát của trình duyệt thật
 ĐẠT  Không có mã thì không vào được; dữ liệu cũng bị chặn
+ĐẠT  Đăng ký, đăng nhập, còn đăng nhập sau khi tải lại
+ĐẠT  Yêu thích và bình luận qua link chia sẻ
 ĐẠT  Trang chủ vừa màn hình
 ĐẠT  Tìm bằng giọng nói (bộ nhận giọng giả lập): nói xong ra trang kết quả
+ĐẠT  File nhạc trong máy: chọn và phát
 ĐẠT  YouTube: phát, thanh nút, bài sau, cài đặt
 ĐẠT  YouTube: toàn màn hình, rồi thu nhỏ và đi các mục vẫn phát
-ĐẠT  Tiếng chạy riêng ngay từ đầu, hình câm chạy khớp; ẩn trang thì tiếng không ngắt, mở lại thì hình về đúng chỗ — nền 5.0 s, tiếng chạy 5.0 s; mở lại lệch 0.03 s
-ĐẠT  Đăng ký, đăng nhập, còn đăng nhập sau khi tải lại
 ĐẠT  Video trong kho: phát, đổi chất lượng, phụ đề — 0x0
-ĐẠT  Vuốt xuống: video trong kho thu về thanh nhỏ, vẫn phát — 0.7 → 1.6 s
-ĐẠT  Yêu thích và bình luận qua link chia sẻ
-ĐẠT  Từ trang chủ sang Video ngắn: video cũ dừng, video ngắn phát ngay không cần bấm — 3.3 s
-ĐẠT  Hết bài lúc trang đang ẩn: tự sang bài sau, vẫn có tiếng
-ĐẠT  File nhạc trong máy: chọn và phát
-ĐẠT  YouTube: vuốt xuống ở thanh nút để thu nhỏ, vẫn phát — 0.6 → 1.3 s
-ĐẠT  Karaoke ở thanh dưới: mở phòng hát
+ĐẠT  Vuốt xuống: video trong kho thu về thanh nhỏ, vẫn phát — 0.7 → 1.5 s
+ĐẠT  Nhạc tự do: tìm, mở album, phát thật; ẩn trang vẫn phát và tự sang bài sau — VKRSNL038 Miranda Shvangiradze Talk to Me EP: 4.2 s khi ẩn, bài sau 0.6 s
+ĐẠT  Tiếng chạy riêng ngay từ đầu, hình câm chạy khớp; ẩn trang thì tiếng không ngắt, mở lại thì hình về đúng chỗ — nền 5.0 s, tiếng chạy 5.1 s; mở lại lệch 0.01 s
 ĐẠT  Không mất mã: địa chỉ giữ mã, chép sang trình duyệt khác vẫn vào, manifest không cookie vẫn có mã, nhập mã bằng tay
+ĐẠT  Từ trang chủ sang Video ngắn: video cũ dừng, video ngắn phát ngay không cần bấm — 6.9 s
+ĐẠT  YouTube: vuốt xuống ở thanh nút để thu nhỏ, vẫn phát — 0.6 → 1.2 s
+ĐẠT  Karaoke ở thanh dưới: mở phòng hát
+ĐẠT  Hết bài lúc trang đang ẩn: tự sang bài sau, vẫn có tiếng
 ĐẠT  Trình duyệt chấp nhận là ứng dụng cài được; địa chỉ mở mang mã; biểu tượng tải được
-ĐẠT  Trang chỉ gọi địa chỉ của link, YouTube và Google, không gọi về localhost:8080
-Tổng: 18/18 đạt
+ĐẠT  Trang chỉ gọi địa chỉ của link, YouTube, Google và kho nhạc archive.org, không gọi về localhost:8080
+Tổng: 19/19 đạt

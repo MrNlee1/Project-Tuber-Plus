@@ -37,7 +37,7 @@ createServer((q, r) => {
   const cors = { 'access-control-allow-origin': '*', 'access-control-expose-headers': 'content-length, content-range, retry-after', 'cross-origin-resource-policy': 'cross-origin' };
   if (isApi && q.method === 'OPTIONS') { r.writeHead(204, { ...cors, 'access-control-allow-methods': 'GET, HEAD, POST, PUT, PATCH, DELETE', 'access-control-allow-headers': 'authorization, content-type, range, x-ma', 'access-control-max-age': '86400' }); return r.end(); }
   const ma = u.searchParams.get('ma'), cookie = /(?:^|; )ve=([0-9a-f]{64})/.exec(q.headers.cookie ?? '')?.[1], sent = q.headers['x-ma'];
-  const media = u.pathname.startsWith('/api/media/') && /^(GET|HEAD)$/.test(q.method); // địa chỉ video, ảnh đã có chữ ký riêng do máy chủ kiểm
+  const media = (u.pathname.startsWith('/api/media/') || /^\/api\/free-music\/[\w.-]+\/cover$/.test(u.pathname)) && /^(GET|HEAD)$/.test(q.method); // địa chỉ video, ảnh đã có chữ ký riêng do máy chủ kiểm
   // Điện thoại mở app từ màn hình chính bằng địa chỉ trong manifest: iPhone không mang cookie của Safari sang, nên địa chỉ đó kèm mã. Chỉ người đã qua cửa mới nhận được.
   const right = ma && same(ma, code), inside = right || cookie && same(cookie, pass);
   if (u.pathname === '/manifest.json') {

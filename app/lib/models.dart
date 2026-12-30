@@ -21,10 +21,15 @@ class Video {
   /// Dữ liệu gốc, để lưu lại hoặc dựng [VideoDetail].
   final Json json;
 
-  /// 'tuber' (kho), 'youtube', hoặc 'local' (file trên máy).
+  /// 'tuber' (kho), 'youtube', 'local' (file trên máy) hoặc 'free' (nhạc tự do).
   final String source;
   final String id, title, kind, status, visibility, category;
   bool get youtube => source == 'youtube';
+  bool get free => source == 'free';
+
+  /// Lưu được vào tài khoản. File trên máy và nhạc tự do chỉ lưu trên thiết bị.
+  bool get syncs => source != 'local' && !free;
+  Json? get album => json['album'] as Json?;
 
   // Không rõ quyền thì coi như không có quyền.
   Json get _perm => (json['permissions'] as Json?) ?? const {};
@@ -34,7 +39,7 @@ class Video {
   bool get completed => json['completed'] == true;
 
   /// Phần đủ để hiện lại trong hàng đợi; không chứa liên kết phát.
-  Json get brief => {'source': source, 'id': id, 'title': title, 'kind': kind, 'durationS': durationS, 'thumbnailUrl': source == 'local' ? null : thumb, 'url': url, 'permissions': json['permissions'], 'channel': {'id': channel.id, 'name': channel.name}};
+  Json get brief => {'source': source, 'id': id, 'title': title, 'kind': kind, 'durationS': durationS, 'thumbnailUrl': source == 'local' ? null : thumb, 'url': url, 'permissions': json['permissions'], if (album != null) 'album': album, 'channel': {'id': channel.id, 'name': channel.name}};
   final List<String> tags;
   final double? durationS;
   final int? views;

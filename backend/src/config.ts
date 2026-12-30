@@ -34,6 +34,7 @@ export const config = {
   youtubeApiKey: env.YOUTUBE_API_KEY ?? '',
   youtubeRegion: env.YOUTUBE_REGION ?? 'VN',
   youtubeApiBase: env.YOUTUBE_API_BASE ?? 'https://www.googleapis.com/youtube/v3',
+  archiveBase: env.ARCHIVE_BASE ?? 'https://archive.org',
   ffmpeg: env.FFMPEG_PATH ?? 'ffmpeg',
   ffprobe: env.FFPROBE_PATH ?? 'ffprobe',
   /** Hệ số nới giới hạn tần suất; chỉ dùng khi đo tải. */

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart' hide Thumb;
 import 'package:go_router/go_router.dart';
 
 import '../app_state.dart';
+import 'free_music.dart';
 import '../models.dart';
 import '../sync.dart';
 import 'account.dart';
@@ -55,6 +56,7 @@ class _HomeStrips extends StatelessWidget {
             ]))));
           })),
         ],
+        const FreeMusicStrip(),
       ]));
 }
 
@@ -251,7 +253,7 @@ class LibraryPage extends StatelessWidget {
           const SyncStatus(),
           if (me != null) Padding(padding: const EdgeInsets.all(24), child: Row(children: [Avatar(me['name'], size: 64), const SizedBox(width: 16), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(me['name'], style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)), Text('@${me['handle']} · ${fmtCount(me['subscriberCount'])} người theo dõi'), TextButton(style: TextButton.styleFrom(padding: EdgeInsets.zero), onPressed: () => context.push('/channel/${me['channelId']}'), child: const Text('Xem kênh của tôi'))]))])),
           Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final (p, l, i) in const [('/history', 'Lịch sử', Icons.history), ('/playlists', 'Playlist', Icons.playlist_play), ('/likes', 'Yêu thích', Icons.favorite_border), ('/uploads', 'Đã tải lên', Icons.video_library_outlined), ('/queue', 'Hàng đợi', Icons.queue_music), ('/music', 'Nhạc', Icons.music_note_outlined), ('/local', 'File trên máy', Icons.sd_storage_outlined), ('/upload', 'Tải lên', Icons.upload), ('/explore', 'Khám phá', Icons.explore_outlined), ('/settings', 'Cài đặt', Icons.settings_outlined)]) ActionChip(avatar: Icon(i, size: 18), label: Text(l), onPressed: () => context.push(p)),
+            for (final (p, l, i) in const [('/history', 'Lịch sử', Icons.history), ('/playlists', 'Playlist', Icons.playlist_play), ('/likes', 'Yêu thích', Icons.favorite_border), ('/uploads', 'Đã tải lên', Icons.video_library_outlined), ('/queue', 'Hàng đợi', Icons.queue_music), ('/music', 'Nhạc', Icons.music_note_outlined), ('/free-music', 'Nhạc tự do', Icons.library_music_outlined), ('/local', 'File trên máy', Icons.sd_storage_outlined), ('/upload', 'Tải lên', Icons.upload), ('/explore', 'Khám phá', Icons.explore_outlined), ('/settings', 'Cài đặt', Icons.settings_outlined)]) ActionChip(avatar: Icon(i, size: 18), label: Text(l), onPressed: () => context.push(p)),
           ])),
           strip('Xem tiếp', d.$1, 'Video bạn xem dở sẽ hiện ở đây.'),
           strip('Yêu thích gần đây', d.$2, 'Chưa có video yêu thích.'),

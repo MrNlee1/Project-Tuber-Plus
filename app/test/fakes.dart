@@ -78,6 +78,10 @@ MockClient fakeServer({List<String>? log}) => MockClient((r) async {
       else if (p == '/me/subscriptions') { b = {'items': [{'id': 'c1', 'name': 'Kênh', 'handle': 'k'}]}; }
       else if (p == '/me/playlists') { b = {'items': [{'id': 'p1', 'title': 'Xem sau', 'visibility': 'private', 'count': 2, 'videoIds': <String>[]}]}; }
       else if (p == '/me/notifications') { b = {'unread': 1, 'items': [{'channelName': 'Kênh', 'title': 'T', 'createdAt': '2026-01-01T00:00:00Z', 'read': false, 'videoId': 'v1'}]}; }
+      else if (p.startsWith('/free-music')) {
+        final a = {'id': 'alb', 'title': 'Album tự do', 'artist': 'Nghệ sĩ A', 'coverUrl': null, 'license': 'CC BY 4.0', 'licenseUrl': 'https://creativecommons.org/licenses/by/4.0/', 'pageUrl': 'https://archive.org/details/alb'};
+        b = p == '/free-music' ? {'items': [a], 'nextPage': null} : {...a, 'tracks': [for (final i in [1, 2]) {'source': 'free', 'kind': 'audio', 'id': 'alb/$i.mp3', 'title': 'Bài $i', 'durationS': 60, 'url': 'https://archive.org/download/alb/$i.mp3', 'channel': {'id': '', 'name': 'Nghệ sĩ A'}, 'permissions': {'background': true, 'share': false}, 'album': {'id': 'alb', 'title': 'Album tự do', 'license': 'CC BY 4.0'}}]};
+      }
       else if (p == '/youtube/related') { b = {'items': [for (final i in ['lq1', 'lq2']) {'source': 'youtube', 'id': i, 'title': 'YT liên quan $i', 'channel': {'id': 'x', 'name': 'Kênh YT'}}]}; }
       else if (p.endsWith('/related')) { final s = p.contains('v9'); b = {'items': [if (!s) video(8), for (final i in s ? [90, 91] : [3, 4, 5, 6]) {...video(i, kind: s ? 'short' : 'video'), 'reason': 'related'}]}; }
       else if (p == '/youtube/status') { b = {'enabled': youtubeOn}; }

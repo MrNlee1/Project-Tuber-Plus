@@ -83,3 +83,15 @@ test('YouTube: chỉ trả siêu dữ liệu, hết hạn mức báo rõ', async
   assert.ok(rel.includes('cungkenh001') && !rel.includes('cungkenh002') && !rel.includes('camnhung001') && !rel.includes('nguonvideo1'), String(rel));
   assert.equal((await api('GET', '/youtube/popular?category=food')).items.length, 0);
 });
+
+test('Nhạc tự do: tìm, chỉ nhận giấy phép Creative Commons, bài đúng thứ tự, chặn mục ngoài bộ đã duyệt', async () => {
+  const r = await api('GET', '/free-music?q=' + encodeURIComponent('Mùa) OR x:(hè'));
+  assert.deepEqual([r.items.length, r.items[0].title, r.items[0].artist, r.items[0].license, r.nextPage], [1, 'Album mua or x he', 'Nghệ sĩ A', 'CC BY-NC 4.0', 2]);
+  const a = await api('GET', '/free-music/alb1');
+  assert.deepEqual(a.tracks.map((t: any) => [t.title, t.durationS, t.channel.name, t.url]), [['Một', 61.4, 'C', 'https://archive.org/download/alb1/a.mp3'], ['Hai', 125, 'Nghệ sĩ A', 'https://archive.org/download/alb1/b%202.mp3']]);
+  assert.equal(a.tracks[0].permissions.background, true);
+  const c = await fetch(a.coverUrl); assert.deepEqual([c.status, c.headers.get('content-type'), await c.text()], [200, 'image/jpeg', 'anh']);
+  await api('GET', '/free-music/khongbia/cover', { expect: 404 });
+  await api('GET', '/free-music/ngoai', { expect: 404 }); await api('GET', '/free-music/la', { expect: 404 });
+  await api('GET', '/free-music?genre=la', { expect: 400 }); await api('GET', '/free-music?q=sap', { expect: 502 });
+});

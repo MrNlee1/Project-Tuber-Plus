@@ -1,6 +1,6 @@
 ĐẠT  Đọc tên bài, ca sĩ, album từ file nhạc
 ĐẠT  Trang Đang phát hiện ca sĩ; hệ điều hành nhận đúng tên và ảnh bìa — {"artist":"Ca sĩ Thử","art":1}
 ĐẠT  Không gửi gì về file lên máy chủ
-ĐẠT  Đăng xuất từ xa: máy kia mất quyền ngay ở lần gọi kế tiếp — 242 ms
+ĐẠT  Đăng xuất từ xa: máy kia mất quyền ngay ở lần gọi kế tiếp — 257 ms
 ĐẠT  Máy đang dùng không bị ảnh hưởng
 Tổng: 5/5 đạt

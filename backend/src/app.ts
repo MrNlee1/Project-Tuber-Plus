@@ -7,6 +7,7 @@ import helmet from 'helmet';
 import { AuthModule, Public } from './auth.js';
 import { config } from './config.js';
 import { FeedModule } from './feed.js';
+import { FreeMusicModule } from './free-music.js';
 import { Cache, Db, InfraModule, RedisThrottlerStorage } from './infra.js';
 import { LibraryModule } from './library.js';
 import { Storage, StorageModule } from './storage.js';
@@ -28,7 +29,7 @@ class HealthController {
   imports: [
     InfraModule, StorageModule,
     ThrottlerModule.forRootAsync({ inject: [RedisThrottlerStorage], useFactory: (storage: RedisThrottlerStorage) => ({ throttlers: [{ ttl: 60_000, limit: 300 * config.rateLimitScale }], storage }) }),
-    AuthModule, VideoModule, FeedModule, LibraryModule, YoutubeModule,
+    AuthModule, VideoModule, FeedModule, LibraryModule, YoutubeModule, FreeMusicModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
