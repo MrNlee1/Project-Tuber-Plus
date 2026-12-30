@@ -1,0 +1,11 @@
+# Netlify chỉ chứa phần web tĩnh. Máy chủ của app (backend/) chạy ở nơi khác và nối qua đường /api, xem docs/05-TRIEN-KHAI.md.
+[build]
+  command = "git clone -q --depth 1 -b 3.50.4 https://github.com/flutter/flutter.git $HOME/flutter && export PATH=$HOME/flutter/bin:$PATH && cd app && flutter config --no-analytics && flutter pub get && flutter build web --release --no-web-resources-cdn --no-wasm-dry-run --output build/web-share --dart-define=API_BASE=/api"
+  publish = "app/build/web-share"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

@@ -5,6 +5,7 @@
 import { spawn } from 'node:child_process';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { createReadStream, existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { Resolver } from 'node:dns/promises';
 import { createServer, request } from 'node:http';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -54,15 +55,28 @@ createServer((q, r) => {
   createReadStream(f).pipe(r);
 }).listen(PORT, '127.0.0.1');
 
+const sleep = (ms) => new Promise((x) => setTimeout(x, ms));
+const dns = new Resolver(); dns.setServers(['1.1.1.1', '8.8.8.8']); // không hỏi DNS trong nhà, vì nó nhớ câu trả lời "không có" khá lâu
 /** Địa chỉ https do đường hầm cấp; đổi mỗi lần chạy lại. */
-const tunnel = () => new Promise((ok, no) => {
+const once = () => new Promise((ok, no) => {
   const t = spawn(process.env.CLOUDFLARED ?? 'cloudflared', ['tunnel', '--no-autoupdate', '--url', `http://127.0.0.1:${PORT}`], { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
   kids.push(t);
-  t.on('error', () => no(new Error('Không chạy được cloudflared. Kiểm tra biến CLOUDFLARED.')));
-  t.on('exit', (c) => { console.error(`Đường hầm đã đóng (mã ${c})`); stop(1); });
-  let log = ''; t.stderr.on('data', (d) => { log = (log + d).slice(-20000); const m = /https:\/\/[a-z0-9-]+\.trycloudflare\.com/.exec(log); if (m && /Registered tunnel connection/.test(log)) ok(m[0]); });
-  setTimeout(() => no(new Error('Đường hầm không mở được sau 60 giây')), 60_000).unref();
+  let log = '', live = false;
+  const bad = (m) => { t.kill(); no(new Error(`${m}\n${log.split('\n').filter((l) => / ERR /.test(l)).slice(-4).join('\n')}`)); };
+  const timer = setTimeout(() => bad('Đường hầm không mở được sau 40 giây'), 40_000);
+  t.on('error', () => { clearTimeout(timer); no(new Error('Không chạy được cloudflared. Kiểm tra biến CLOUDFLARED.')); });
+  t.on('exit', (c) => { if (live) { console.error(`Đường hầm đã đóng (mã ${c})`); stop(1); } });
+  t.stderr.on('data', async (d) => {
+    log = (log + d).slice(-20000);
+    const m = /https:\/\/[a-z0-9-]+\.trycloudflare\.com/.exec(log);
+    if (live || !m || !/Registered tunnel connection/.test(log)) return;
+    live = true; clearTimeout(timer);
+    // Có lúc Cloudflare cấp tên nhưng tên đó không vào DNS. Chỉ dùng khi tên đã có thật.
+    for (let i = 0; i < 8; i++) { await sleep(4000); try { if ((await dns.resolve4(new URL(m[0]).hostname)).length) return ok(m[0]); } catch {/* chưa có, hỏi lại */} }
+    live = false; bad(`Tên ${m[0]} không có trong DNS`);
+  });
 });
+const tunnel = async () => { for (let i = 1; ; i++) try { return await once(); } catch (e) { console.error(`Lần ${i}: ${e.message}`); if (i === 3) throw new Error('Chưa mở được link. Thử lại sau ít phút.'); } };
 const healthy = async (port) => { try { return (await fetch(`http://127.0.0.1:${port}/health`)).ok; } catch { return false; } };
 const wait = async (port, what) => { for (let i = 0; i < 150; i++) { if (await healthy(port)) return; await new Promise((x) => setTimeout(x, 200)); } throw new Error(`${what} không khởi động được`); };
 try {

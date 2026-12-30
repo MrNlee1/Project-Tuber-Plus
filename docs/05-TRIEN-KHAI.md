@@ -27,3 +27,7 @@
 4. Tắt chương trình là link ngừng. Xóa `backend/.data/ma-chia-se.txt` để đổi mã.
 
 Người có link dùng chung dữ liệu với máy này: thấy video công khai, đăng ký tài khoản, tải video lên. Đừng đăng link nơi công cộng.
+
+## Netlify
+
+`netlify.toml` cho Netlify tự cài Flutter và dựng web mỗi khi đẩy mã lên `main`. Netlify chỉ chứa phần web: API, PostgreSQL, Redis và FFmpeg phải chạy ở nơi khác. Chưa nối máy chủ thì trang mở được, phát được video YouTube theo link, nhưng trang chủ, tìm kiếm, tài khoản và kho video báo lỗi máy chủ.
