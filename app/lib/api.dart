@@ -67,10 +67,11 @@ class Api extends ChangeNotifier {
 
   /// Mã trong link chia sẻ (?ma=...), cần khi web và máy chủ khác địa chỉ, ví dụ web ở Netlify. Nhớ trên máy cho lần sau.
   String? _code;
+  static const _built = String.fromEnvironment('MA'); // bản Android dựng cho người thân mang sẵn mã
   Map<String, String> get gate => {'x-ma': ?_code};
   Future<void> loadCode([Uri? from]) async {
     final m = (from ?? Uri.base).queryParameters['ma'];
-    if (m != null && RegExp(r'^[\w-]{8,64}$').hasMatch(m)) { _code = m; await store.write('ma', m); } else { _code = await store.read('ma'); }
+    if (m != null && RegExp(r'^[\w-]{8,64}$').hasMatch(m)) { _code = m; await store.write('ma', m); } else { _code = await store.read('ma') ?? (_built.isEmpty ? null : _built); }
   }
 
   Future<void> restore() async {

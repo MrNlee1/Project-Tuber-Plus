@@ -19,7 +19,8 @@ void main() {
     for (final l in ['Trang chủ', 'Hát Karaoke', 'Video ngắn', 'Khám phá', 'Kênh theo dõi', 'Nhạc', 'File trên máy', 'Hàng đợi', 'Lịch sử', 'Playlist', 'Video yêu thích', 'Video đã tải lên', 'Thư viện cá nhân', 'Cài đặt']) { expect(find.descendant(of: find.byType(ListView).first, matching: find.text(l)), findsOneWidget, reason: l); }
     await finish(t);
     await start(t, '/', sizes['mobile 360']!);
-    expect(find.byType(NavigationDestination), findsNWidgets(5));
+    expect(find.byType(NavigationDestination), findsNWidgets(6));
+    expect(find.descendant(of: find.byType(NavigationBar), matching: find.text('Karaoke')), findsOneWidget);
     await finish(t);
   });
   testWidgets('mini player: hiện khi rời trang xem, không mở lại luồng, đóng được', (t) async {

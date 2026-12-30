@@ -81,3 +81,7 @@
 - Chưa tra cứu nhãn hiệu "TuBer Plus". Tên này gần với "YouTube" nên có nguy cơ bị phản đối; nên hỏi luật sư trước khi phát hành.
 - Người tải lên phải xác nhận quyền. Hệ thống không tự nhận diện nội dung vi phạm bản quyền.
 - Cần tự soạn điều khoản sử dụng, chính sách quyền riêng tư và quy trình gỡ nội dung.
+- Phát khi tắt màn hình trên điện thoại chỉ áp dụng cho nhạc, video trong kho có quyền phát nền và file trên máy. YouTube không cho phát nền nên video YouTube, kể cả karaoke, dừng khi tắt màn hình.
+- Vuốt xuống để thu nhỏ: khung YouTube tự nhận mọi thao tác chạm bên trong nó, nên với YouTube phải vuốt ở dải trên cùng, thanh nút hoặc nội dung bên dưới.
+- Tìm bằng giọng nói cần Chrome, Edge hoặc Safari; trình duyệt chuyển tiếng nói tới Google, Microsoft hoặc Apple. Trong app cài trên iPhone có thể không dùng được, khi đó dùng micro của bàn phím.
+- iPhone chỉ cài được bản web từ Safari, không có file cài riêng. File APK ký bằng khóa thử nghiệm của máy này.

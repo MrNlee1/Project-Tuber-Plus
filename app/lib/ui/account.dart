@@ -9,6 +9,7 @@ import '../models.dart';
 import '../up_next.dart';
 import '../upload.dart';
 import 'pages.dart';
+import 'install_app.dart';
 import 'widgets.dart';
 
 class LoginPage extends StatefulWidget {
@@ -59,6 +60,7 @@ class SettingsPage extends StatelessWidget {
           head('Phát video'),
           SwitchListTile(contentPadding: pad, title: const Text('Tự động chuyển tiếp video'), subtitle: const Text('Hết hàng đợi thì phát video liên quan; không có thì dừng'), value: autoNext.value, onChanged: setAutoNext),
           ListTile(contentPadding: pad, title: const Text('Phụ đề'), subtitle: Text('Tắt sẵn ở mọi video.${player.subLang == null ? '' : ' Khi bật, ưu tiên ngôn ngữ: ${player.subLang}.'} Phụ đề của YouTube chỉnh trong trình phát YouTube.')),
+          const InstallTile(),
           head('Dữ liệu trên máy này'),
           ListTile(contentPadding: pad, title: const Text('Bộ nhớ và dữ liệu đã lưu'), trailing: const Icon(Icons.chevron_right), onTap: () => context.push('/storage')),
           if (me == null) ListTile(contentPadding: pad, title: const Text('Đăng nhập để chỉnh đề xuất và quyền riêng tư'), trailing: const Icon(Icons.chevron_right), onTap: () => context.push('/login')) else ...[
@@ -120,6 +122,7 @@ class ProfilePage extends StatelessWidget {
             const SyncStatus(),
             go('/uploads', 'Video đã tải lên', Icons.video_library_outlined), go('/subscriptions', 'Kênh theo dõi', Icons.subscriptions_outlined), go('/notifications', 'Thông báo', Icons.notifications_outlined), go('/devices', 'Thiết bị đang đăng nhập', Icons.devices),
           ],
+          const InstallTile(),
           go('/ktv', 'Hát Karaoke', Icons.mic_none), go('/explore', 'Khám phá', Icons.explore_outlined), go('/storage', 'Bộ nhớ và dữ liệu đã lưu', Icons.storage_outlined), go('/settings', 'Cài đặt', Icons.settings_outlined),
           if (api.signedIn) ListTile(contentPadding: const EdgeInsets.symmetric(horizontal: 24), leading: const Icon(Icons.logout), title: const Text('Đăng xuất'), onTap: () => signOut(context)),
         ]);

@@ -3,7 +3,6 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:go_router/go_router.dart';
 
 import '../app_state.dart';
 import '../local_files.dart';
@@ -12,6 +11,7 @@ import '../models.dart';
 import 'controls.dart';
 import 'play_panel.dart';
 import 'stage.dart';
+import 'swipe_down.dart';
 
 /// Khung hình kèm điều khiển. Dùng ở trang xem, toàn màn hình và PiP.
 class PlayerBox extends StatefulWidget {
@@ -44,7 +44,7 @@ class _PlayerBoxState extends State<PlayerBox> {
     else if (k == LogicalKeyboardKey.arrowRight) { player.seekBy(5); }
     else if (k == LogicalKeyboardKey.keyF) { player.setFullscreen(!player.fullscreen); }
     else if (k == LogicalKeyboardKey.keyT && !player.fullscreen && !widget.compact) { toggleTheater(); }
-    else if (k == LogicalKeyboardKey.keyI && !player.fullscreen && !widget.compact) { context.canPop() ? context.pop() : context.go('/'); }
+    else if (k == LogicalKeyboardKey.keyI && !player.fullscreen && !widget.compact) { minimize(context); }
     else if (k == LogicalKeyboardKey.keyM) { player.toggleMute(); }
     else if (k == LogicalKeyboardKey.keyC) { if (!player.toggleSubtitle()) notice('Video này không có phụ đề'); }
     else if (k == LogicalKeyboardKey.escape && player.fullscreen) { player.setFullscreen(false); }
@@ -62,6 +62,7 @@ class _PlayerBoxState extends State<PlayerBox> {
           player.engine.view(BoxFit.contain),
           Positioned.fill(child: Semantics(label: 'Khung video', child: GestureDetector(behavior: HitTestBehavior.opaque,
               onTap: () { focus.requestFocus(); final touch = MediaQuery.sizeOf(context).shortestSide < 600; if (touch && !visible) { poke(); } else { player.toggle(); poke(); } },
+              onVerticalDragEnd: player.fullscreen ? (d) { if ((d.primaryVelocity ?? 0) > 400) player.setFullscreen(false); } : null, // vuốt xuống để thoát toàn màn hình
               onDoubleTap: widget.compact ? null : () => player.setFullscreen(!player.fullscreen)))),
           if (s.buffering && s.error == null) const Center(child: CircularProgressIndicator()),
           if (s.error != null) Center(child: Column(mainAxisSize: MainAxisSize.min, children: [

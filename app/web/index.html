@@ -42,7 +42,9 @@
   <link rel="icon" type="image/png" href="favicon.png"/>
 
   <title>TuBer Plus</title>
-  <link rel="manifest" href="manifest.json">
+  <!-- Gửi kèm cookie: link chia sẻ cần mã vào cửa, thiếu thì trình duyệt không đọc được và không cho cài. -->
+  <link rel="manifest" href="manifest.json" crossorigin="use-credentials">
+  <meta name="theme-color" content="#0E1012">
   <style>body.shield iframe { pointer-events: none; }</style>
 </head>
 <body>
@@ -56,6 +58,8 @@
   -->
   <script src="hls.min.js"></script>
   <script src="float.js"></script>
+  <script src="voice.js"></script>
+  <script src="install.js"></script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

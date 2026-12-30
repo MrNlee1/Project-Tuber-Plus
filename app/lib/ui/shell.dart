@@ -4,8 +4,10 @@ import 'package:go_router/go_router.dart';
 import '../app_state.dart';
 import '../brand.dart';
 import '../models.dart';
+import 'install_app.dart';
 import 'player_box.dart';
 import 'stage.dart';
+import 'voice_button.dart';
 import 'widgets.dart';
 
 typedef _Nav = (String path, String label, IconData icon, IconData active);
@@ -28,6 +30,7 @@ const _side = <_Nav>[
 const _bottom = <_Nav>[
   ('/', 'Trang chủ', Icons.home_outlined, Icons.home),
   ('/shorts', 'Video ngắn', Icons.smart_display_outlined, Icons.smart_display),
+  ('/ktv', 'Karaoke', Icons.mic_external_on_outlined, Icons.mic_external_on),
   ('/search', 'Tìm kiếm', Icons.search, Icons.search),
   ('/library', 'Thư viện', Icons.folder_outlined, Icons.folder),
   ('/me', 'Cá nhân', Icons.person_outline, Icons.person),
@@ -80,13 +83,13 @@ class _ShellState extends State<Shell> {
               if (!phone) ...[
                 const SizedBox(width: 16),
                 Expanded(child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 600), child: SizedBox(height: 42, child: Row(children: [
-                  Expanded(child: TextField(controller: search, onSubmitted: submit, textInputAction: TextInputAction.search, decoration: InputDecoration(hintText: 'Tìm kiếm', contentPadding: const EdgeInsets.symmetric(horizontal: 18), filled: true, fillColor: s.surfaceContainer, border: OutlineInputBorder(borderRadius: const BorderRadius.horizontal(left: Radius.circular(21)), borderSide: BorderSide(color: s.outlineVariant)), enabledBorder: OutlineInputBorder(borderRadius: const BorderRadius.horizontal(left: Radius.circular(21)), borderSide: BorderSide(color: s.outlineVariant))))),
+                  Expanded(child: TextField(controller: search, onSubmitted: submit, textInputAction: TextInputAction.search, decoration: InputDecoration(hintText: 'Tìm kiếm', suffixIcon: VoiceButton((t) { search.text = t; submit(t); }), contentPadding: const EdgeInsets.symmetric(horizontal: 18), filled: true, fillColor: s.surfaceContainer, border: OutlineInputBorder(borderRadius: const BorderRadius.horizontal(left: Radius.circular(21)), borderSide: BorderSide(color: s.outlineVariant)), enabledBorder: OutlineInputBorder(borderRadius: const BorderRadius.horizontal(left: Radius.circular(21)), borderSide: BorderSide(color: s.outlineVariant))))),
                   Tooltip(message: 'Tìm kiếm', child: Material(color: s.surfaceContainerHigh, borderRadius: const BorderRadius.horizontal(right: Radius.circular(21)), child: InkWell(borderRadius: const BorderRadius.horizontal(right: Radius.circular(21)), onTap: () => submit(search.text), child: const SizedBox(width: 60, height: 42, child: Icon(Icons.search)))),),
                 ]))))),
                 const SizedBox(width: 16),
               ] else const Spacer(),
-              if (phone) IconButton(tooltip: 'Hát Karaoke', onPressed: () => context.go('/ktv'), icon: const Icon(Icons.mic_none)),
-                            if (!phone) (w > 900 ? FilledButton.tonalIcon(onPressed: () => context.push('/upload'), icon: const Icon(Icons.upload), label: const Text('Tải lên')) : IconButton(tooltip: 'Tải lên', onPressed: () => context.push('/upload'), icon: const Icon(Icons.upload))),
+              if (phone) VoiceButton(submit),
+              if (!phone) (w > 900 ? FilledButton.tonalIcon(onPressed: () => context.push('/upload'), icon: const Icon(Icons.upload), label: const Text('Tải lên')) : IconButton(tooltip: 'Tải lên', onPressed: () => context.push('/upload'), icon: const Icon(Icons.upload))),
               const _Bell(),
               ListenableBuilder(listenable: api, builder: (context, _) => IconButton(tooltip: api.signedIn ? 'Tài khoản' : 'Đăng nhập', onPressed: () => context.push(api.signedIn ? '/me' : '/login'), icon: api.me == null ? const Icon(Icons.account_circle_outlined) : Avatar(api.me!['name'], size: 32))),
             ]),
@@ -94,12 +97,12 @@ class _ShellState extends State<Shell> {
           body: Row(children: [
             if (!phone && !big) _Sidebar(location: loc, wide: expanded && w >= 1100),
             Expanded(key: const ValueKey('main'), child: StageHost(child: Stack(children: [
-              Column(children: [const SessionBanner(), Expanded(child: widget.child), if (bar) MiniPlayer(onOpen: open)]),
+              Column(children: [const SessionBanner(), if (phone && loc == '/') const InstallHint(), Expanded(child: widget.child), if (bar) MiniPlayer(onOpen: open)]),
               if (mini && !bar) Positioned(right: phone ? 8 : 20, bottom: phone ? 8 : 20, child: MiniCard(onOpen: open)),
             ]))),
           ]),
           bottomNavigationBar: phone && !big ? NavigationBar(
-            height: 64, selectedIndex: _tab(loc),
+            height: 64, labelPadding: const EdgeInsets.only(top: 2), labelTextStyle: WidgetStateProperty.resolveWith((x) => TextStyle(fontSize: w < 380 ? 10 : 11, letterSpacing: -.1, fontWeight: x.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500, color: x.contains(WidgetState.selected) ? s.onSurface : s.onSurfaceVariant)), selectedIndex: _tab(loc),
             onDestinationSelected: (i) => context.go(_bottom[i].$1),
             destinations: [for (final n in _bottom) NavigationDestination(icon: Icon(n.$3), selectedIcon: Icon(n.$4), label: n.$2)],
           ) : null,
@@ -126,8 +129,9 @@ class SessionBanner extends StatelessWidget {
 /// Trang con thuộc mục nào ở thanh dưới.
 int _tab(String loc) => loc == '/' || loc.startsWith('/channel') || loc.startsWith('/watch') || loc.startsWith('/youtube') ? 0
     : loc.startsWith('/shorts') ? 1
-    : loc == '/search' || loc == '/explore' ? 2
-    : const {'/me', '/settings', '/devices', '/storage', '/login', '/uploads', '/upload', '/notifications', '/subscriptions', '/ktv'}.contains(loc) ? 4 : 3;
+    : loc == '/ktv' ? 2
+    : loc == '/search' || loc == '/explore' ? 3
+    : const {'/me', '/settings', '/devices', '/storage', '/login', '/uploads', '/upload', '/notifications', '/subscriptions'}.contains(loc) ? 5 : 4;
 
 class _Sidebar extends StatelessWidget {
   const _Sidebar({required this.location, required this.wide});

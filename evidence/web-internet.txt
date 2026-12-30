@@ -1,13 +1,18 @@
 Edge giả lập điện thoại Android 390x844, bản chia sẻ, quy tắc tự phát của trình duyệt thật
 ĐẠT  Không có mã thì không vào được; dữ liệu cũng bị chặn
+ĐẠT  Tìm bằng giọng nói (bộ nhận giọng giả lập): nói xong ra trang kết quả
+ĐẠT  Trình duyệt chấp nhận là ứng dụng cài được; địa chỉ mở mang mã; biểu tượng tải được
 ĐẠT  Trang chủ vừa màn hình
 ĐẠT  Đăng ký, đăng nhập, còn đăng nhập sau khi tải lại
+ĐẠT  Ẩn trang, trình duyệt dừng hình (giả lập): tiếng phát tiếp đúng chỗ, mở lại thì hình về — 2.0 → 3.0 (nền) → 3.0 s
 ĐẠT  Yêu thích và bình luận qua link chia sẻ
 ĐẠT  YouTube: phát, thanh nút, bài sau, cài đặt
 ĐẠT  YouTube: toàn màn hình, rồi thu nhỏ và đi các mục vẫn phát
 ĐẠT  File nhạc trong máy: chọn và phát
 ĐẠT  Video trong kho: phát, đổi chất lượng, phụ đề — 640x360
-ĐẠT  Video ngắn: phát dọc
-ĐẠT  Hát Karaoke: mở phòng hát
+ĐẠT  Vuốt xuống: video trong kho thu về thanh nhỏ, vẫn phát — 0.7 → 1.5 s
+ĐẠT  Từ trang chủ sang Video ngắn: video cũ dừng, video ngắn phát ngay không cần bấm — 3.4 s
+ĐẠT  YouTube: vuốt xuống ở thanh nút để thu nhỏ, vẫn phát — 0.6 → 1.3 s
+ĐẠT  Karaoke ở thanh dưới: mở phòng hát
 ĐẠT  Trang chỉ gọi địa chỉ của link, YouTube và Google, không gọi về localhost:8080
-Tổng: 11/11 đạt
+Tổng: 16/16 đạt

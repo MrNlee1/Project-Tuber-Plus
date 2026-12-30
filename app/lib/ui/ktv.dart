@@ -6,6 +6,7 @@ import '../models.dart';
 import '../player/youtube_engine.dart';
 import 'player_box.dart';
 import 'stage.dart';
+import 'voice_button.dart';
 import 'widgets.dart';
 import 'youtube.dart';
 
@@ -87,7 +88,7 @@ class _KtvPageState extends State<KtvPage> {
 
   Widget _panel() => Column(children: [
         Padding(padding: const EdgeInsets.fromLTRB(12, 12, 12, 8), child: TextField(controller: text, onSubmitted: submit, textInputAction: TextInputAction.search,
-            decoration: InputDecoration(labelText: 'Tìm bài hát hoặc dán liên kết YouTube', prefixIcon: const Icon(Icons.search), suffixIcon: IconButton(tooltip: 'Tìm bài', onPressed: () => submit(text.text), icon: const Icon(Icons.arrow_forward))))),
+            decoration: InputDecoration(labelText: 'Tìm bài hát hoặc dán liên kết YouTube', prefixIcon: const Icon(Icons.search), suffixIcon: Row(mainAxisSize: MainAxisSize.min, children: [VoiceButton((t) { text.text = t; submit(t); }), IconButton(tooltip: 'Tìm bài', onPressed: () => submit(text.text), icon: const Icon(Icons.arrow_forward))])))),
         Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: SizedBox(width: double.infinity, child: SegmentedButton<int>(showSelectedIcon: false,
             segments: [const ButtonSegment(value: 0, label: Text('Chọn bài')), ButtonSegment(value: 1, label: Text('Hàng chờ (${ktv.queue.length})'))], selected: {tab}, onSelectionChanged: (s) => setState(() => tab = s.first)))),
         Expanded(child: tab == 0 ? _Results(key: ValueKey(q), q: q, onAdd: ktv.add) : _queue()),

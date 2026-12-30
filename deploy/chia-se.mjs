@@ -1,7 +1,7 @@
 // Chia sẻ TuBer Plus đang chạy trên máy này cho người thân qua một link https, dùng được trên điện thoại.
 //   node deploy/chia-se.mjs                 mở bằng Tailscale Funnel: địa chỉ cố định, miễn phí, cần cài Tailscale và đăng nhập
 //   node deploy/chia-se.mjs --cloudflare    mở bằng đường hầm tạm của Cloudflare (đường dẫn cloudflared.exe ở biến CLOUDFLARED)
-//   node deploy/chia-se.mjs --thu           chỉ chạy tại http://localhost:5180 để kiểm thử
+//   node deploy/chia-se.mjs --thu           chỉ chạy tại http://localhost:5181 để kiểm thử
 // Dùng được theo hai cách, đều cần mã trong link: mở thẳng địa chỉ này (/ là web, /api là máy chủ), hoặc web đặt ở nơi khác
 // như Netlify rồi gọi về /api kèm mã ở header x-ma. Tắt chương trình là link ngừng.
 import { execFileSync, spawn } from 'node:child_process';
@@ -12,8 +12,9 @@ import { createServer, request } from 'node:http';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createGzip } from 'node:zlib';
-const at = (p) => fileURLToPath(new URL(p, import.meta.url)), web = at('../app/build/web-share'), backend = at('../backend');
-const PORT = 5180, API = 8081, thu = process.argv.includes('--thu'), cf = process.argv.includes('--cloudflare');
+const at = (p) => fileURLToPath(new URL(p, import.meta.url)), thu = process.argv.includes('--thu'), backend = at('../backend');
+// Bản thử dùng cổng riêng, và chọn được thư mục web (WEB_DIR), để không đụng tới link đang chia sẻ.
+const web = thu && process.env.WEB_DIR ? normalize(process.env.WEB_DIR) : at('../app/build/web-share'), PORT = thu ? 5181 : 5180, API = thu ? 8082 : 8081, cf = process.argv.includes('--cloudflare');
 if (!existsSync(join(web, 'index.html'))) throw new Error('Chưa có bản web chia sẻ. Chạy deploy/build-chia-se.ps1 trước.');
 const kids = [];
 const stop = (c = 0) => { for (const k of kids) k.kill(); process.exit(c); };
@@ -26,6 +27,7 @@ const code = readFileSync(codeFile, 'utf8').trim(), hash = (s) => createHash('sh
 const same = (a, b) => timingSafeEqual(hash(a), hash(b));
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png', '.ico': 'image/x-icon', '.ttf': 'font/ttf', '.otf': 'font/otf', '.css': 'text/css' };
 
+const enter = `ve=${pass}; Path=/; Max-Age=2592000; HttpOnly; SameSite=Lax${thu ? '' : '; Secure'}`, apk = join(backend, '.data', 'TuBer-Plus.apk');
 createServer((q, r) => {
   // Cổng chỉ nghe ở máy này, nên địa chỉ người xem do chính đường hầm ghi.
   const ip = String((cf ? q.headers['cf-connecting-ip'] : String(q.headers['x-forwarded-for'] ?? '').split(',').at(-1).trim()) || q.socket.remoteAddress), u = new URL(q.url, 'http://x');
@@ -36,8 +38,16 @@ createServer((q, r) => {
   if (isApi && q.method === 'OPTIONS') { r.writeHead(204, { ...cors, 'access-control-allow-methods': 'GET, HEAD, POST, PUT, PATCH, DELETE', 'access-control-allow-headers': 'authorization, content-type, range, x-ma', 'access-control-max-age': '86400' }); return r.end(); }
   const ma = u.searchParams.get('ma'), cookie = /(?:^|; )ve=([0-9a-f]{64})/.exec(q.headers.cookie ?? '')?.[1], sent = q.headers['x-ma'];
   const media = u.pathname.startsWith('/api/media/') && /^(GET|HEAD)$/.test(q.method); // địa chỉ video, ảnh đã có chữ ký riêng do máy chủ kiểm
-  if (!(cookie && same(cookie, pass)) && !(isApi && (media || sent && same(String(sent), code)))) {
-    if (!isApi && ma && same(ma, code)) { r.setHeader('set-cookie', `ve=${pass}; Path=/; Max-Age=2592000; HttpOnly; SameSite=Lax${thu ? '' : '; Secure'}`); r.writeHead(302, { location: '/' }); return r.end(); }
+  // Điện thoại mở app từ màn hình chính bằng địa chỉ trong manifest: iPhone không mang cookie của Safari sang, nên địa chỉ đó kèm mã. Chỉ người đã qua cửa mới nhận được.
+  const inside = cookie && same(cookie, pass);
+  if (u.pathname === '/manifest.json') {
+    const m = JSON.parse(readFileSync(join(web, 'manifest.json'), 'utf8')); if (inside) m.start_url = `/?ma=${code}`;
+    r.writeHead(200, { 'content-type': 'application/manifest+json; charset=utf-8', 'cache-control': 'private, no-store' }); return r.end(JSON.stringify(m));
+  }
+  const icon = /^\/(favicon\.png|icons\/[\w-]+\.png)$/.test(u.pathname); // hệ điều hành tự tải biểu tượng, không gửi cookie
+  if (inside && !isApi && u.pathname === '/' && ma && same(ma, code)) { r.setHeader('set-cookie', enter); r.writeHead(302, { location: '/' }); return r.end(); }
+  if (!inside && !icon && !(isApi && (media || sent && same(String(sent), code)))) {
+    if (!isApi && ma && same(ma, code)) { r.setHeader('set-cookie', enter); r.writeHead(302, { location: '/' }); return r.end(); }
     if (isApi) { r.writeHead(403, { ...cors, 'content-type': 'application/json; charset=utf-8' }); return r.end(JSON.stringify({ message: 'Hãy mở đúng link đầy đủ mà bạn nhận được' })); }
     r.writeHead(403, { 'content-type': 'text/html; charset=utf-8' });
     return r.end('<!DOCTYPE html><meta name="viewport" content="width=device-width"><body style="font:17px sans-serif;padding:32px;background:#0e1012;color:#fff">Link này cần mã. Hãy mở đúng link đầy đủ mà bạn nhận được.');
@@ -48,6 +58,10 @@ createServer((q, r) => {
     x.on('error', () => { if (!r.headersSent) r.writeHead(502, cors); r.end(); });
     r.on('close', () => x.destroy());
     return q.pipe(x);
+  }
+  if (u.pathname === '/TuBer-Plus.apk' && existsSync(apk)) { // bản Android có sẵn mã, nên chỉ người đã qua cửa tải được
+    r.writeHead(200, { 'content-type': 'application/vnd.android.package-archive', 'content-length': statSync(apk).size, 'content-disposition': 'attachment; filename="TuBer-Plus.apk"' });
+    return q.method === 'HEAD' ? r.end() : createReadStream(apk).pipe(r);
   }
   let f; try { f = normalize(join(web, decodeURIComponent(u.pathname))); } catch { r.writeHead(400); return r.end(); }
   if (f !== web && !f.startsWith(web + sep) && f !== web + sep) { r.writeHead(403); return r.end(); }

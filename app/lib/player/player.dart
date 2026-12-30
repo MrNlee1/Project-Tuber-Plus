@@ -79,7 +79,7 @@ class Player extends ChangeNotifier with WidgetsBindingObserver {
     // Engine gốc không tự đổi mức theo mạng: "Tự động" chọn 720p, hoặc mức cao nhất thấp hơn.
     return v.renditions.firstWhere((r) => (int.tryParse(r.name.replaceAll('p', '')) ?? 0) <= 720, orElse: () => v.renditions.last).url;
   }
-  MediaInfo _info(VideoDetail v, Duration? d) => MediaInfo(id: v.id, title: v.title, artist: v.channel.name, art: v.thumb, duration: d, session: session);
+  MediaInfo _info(VideoDetail v, Duration? d) => MediaInfo(id: v.id, title: v.title, artist: v.channel.name, art: v.thumb, duration: d, session: session, audio: v.kind == 'audio', background: v.background);
 
   Future<void> open(VideoDetail v, {bool loop = false, bool resume = true}) async {
     if (v.youtube ? yt == null || !canEmbed : v.hlsUrl == null) return;
@@ -229,8 +229,8 @@ class Player extends ChangeNotifier with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) return;
     _flush();
-    // Nội dung không có quyền phát nền thì dừng khi app ẩn. YouTube do trình phát của YouTube tự quyết định.
+    // Nội dung không có quyền phát nền thì dừng khi app ẩn. YouTube không cho phát nền: trên web trình duyệt và trình phát của YouTube tự lo, trong ứng dụng cài đặt thì dừng ở đây.
     final v = video;
-    if (state != AppLifecycleState.inactive && v != null && !v.youtube && !v.background && !staysOpen && !pip && this.state.playing) engine.pause();
+    if (state != AppLifecycleState.inactive && v != null && !(v.youtube ? kIsWeb : v.background) && !staysOpen && !pip && this.state.playing) engine.pause();
   }
 }

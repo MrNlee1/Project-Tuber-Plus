@@ -44,7 +44,7 @@ Nâng cấp trên dự án có sẵn, không viết lại. Sao lưu trước khi
 
 | Việc | Đã làm | Kiểm bằng |
 |---|---|---|
-| Đổi mục không ngắt video | Vào Hát Karaoke hoặc Video ngắn khi đang xem: video chuyển sang khung nhỏ và phát tiếp; chọn bài hoặc bấm phát video ngắn thì mới đổi | `web-tabs`, `ktv_test` |
+| Đổi mục không ngắt video | Vào Hát Karaoke khi đang xem: video chuyển sang khung nhỏ và phát tiếp. Vào Video ngắn: video cũ dừng, video ngắn phát ngay | `web-tabs`, `ktv_test` |
 | Sang tab trình duyệt khác | Video trong kho phát tiếp trên máy tính; nút Cửa sổ nổi cho cả YouTube (`web/float.js`, trình phát chính thức) | `web-tabs` |
 | Giao diện phát | Hai cột: khung hình lớn, danh sách kết hợp hoặc hàng đợi, video liên quan lọc theo kênh; điện thoại ghim khung hình ở trên (`ui/play_panel.dart`) | `web-tabs`, `web/30`, `web/32` |
 | Thẻ nhạc | Đọc tên bài, ca sĩ, album, ảnh bìa ngay trên máy (`tags.dart`) | `tags_test`, `web-tags` |
@@ -59,3 +59,4 @@ Nâng cấp trên dự án có sẵn, không viết lại. Sao lưu trước khi
 | Thanh nút chung | Phát, trước, sau, tiếng, thời gian; phụ đề, cài đặt, cửa sổ nổi, thu nhỏ, chế độ rạp, toàn màn hình (`ui/controls.dart`). Với YouTube thanh nằm dưới khung, không phủ lên trình phát | `web-controls`, `web/41` đến `web/44` |
 | Danh sách kết hợp không có video ngắn | Máy chủ và ứng dụng cùng lọc; video dưới 3 phút được hỏi lại với YouTube | `core.test.ts`, `up_next_test`, `web-controls` |
 | Bản chia sẻ một link | Web và API chung địa chỉ, có mã vào cửa (`deploy/chia-se.mjs`) | `web-phone`, `web/50` đến `web/57` |
+| Dùng trên điện thoại | Karaoke ở thanh dưới, tìm bằng giọng nói, vuốt xuống để thu nhỏ, tiếng phát tiếp khi ẩn trang, cài như ứng dụng, file APK | `mobile_test`, `web-phone`, `web/58` đến `web/61` |

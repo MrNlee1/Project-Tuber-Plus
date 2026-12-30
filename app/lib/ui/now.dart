@@ -8,6 +8,7 @@ import 'local.dart';
 import 'play_panel.dart';
 import 'player_box.dart';
 import 'stage.dart';
+import 'swipe_down.dart';
 import 'watch.dart';
 import 'widgets.dart';
 
@@ -88,15 +89,16 @@ class _NowPageState extends State<NowPage> {
             const RepeatButton(),
           ]),
           Row(children: [IconButton(tooltip: player.muted ? 'Bật tiếng' : 'Tắt tiếng', onPressed: player.toggleMute, icon: Icon(player.muted ? Icons.volume_off : Icons.volume_up)), Expanded(child: Slider(value: player.muted ? 0 : player.volume, onChanged: player.setVolume))]),
-          Text(v.youtube ? 'Video YouTube phát trong khung chính thức. Muốn xem khi sang tab khác, bấm Cửa sổ nổi.' : v.background ? 'Nội dung này được phép phát nền. Trên web, trình duyệt có thể tự dừng khi khóa màn hình.' : Player.staysOpen ? 'Sang tab khác vẫn phát tiếp. Đóng trang thì dừng.' : 'Nội dung này không có quyền phát nền, sẽ dừng khi bạn rời ứng dụng.', style: TextStyle(color: muted, fontSize: 12.5)),
+          Text(v.youtube ? 'Video YouTube phát trong khung chính thức. ${player.canFloat ? 'Muốn xem khi sang tab khác, bấm Cửa sổ nổi.' : 'YouTube dừng khi tắt màn hình; đây là quy định của YouTube.'}' : v.background ? 'Nội dung này phát tiếp khi bạn sang ứng dụng khác hoặc tắt màn hình.' : Player.staysOpen ? 'Sang tab khác vẫn phát tiếp. Đóng trang thì dừng.' : 'Nội dung này không có quyền phát nền, sẽ dừng khi bạn rời ứng dụng.', style: TextStyle(color: muted, fontSize: 12.5)),
         ]);
         return LayoutBuilder(builder: (context, b) {
           final wide = b.maxWidth >= 980;
-          return SingleChildScrollView(padding: const EdgeInsets.all(20), child: Flex(direction: wide ? Axis.horizontal : Axis.vertical, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          final page = SingleChildScrollView(physics: const ClampingScrollPhysics(parent: AlwaysScrollableScrollPhysics()), padding: const EdgeInsets.all(20), child: Flex(direction: wide ? Axis.horizontal : Axis.vertical, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(flex: wide ? 3 : 0, child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 640), child: controls))),
             const SizedBox(width: 24, height: 24),
             Expanded(flex: wide ? 2 : 0, child: queue.items.isEmpty && upNext.related.isNotEmpty ? const MixPanel(maxHeight: 560) : const QueueView(embedded: true)),
           ]));
+          return b.maxWidth < 700 ? SwipeDown(child: page) : page;
         });
       });
 }

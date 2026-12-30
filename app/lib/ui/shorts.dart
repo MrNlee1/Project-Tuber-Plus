@@ -31,14 +31,13 @@ class _ShortsPageState extends State<ShortsPage> {
   Object? error;
   int index = 0;
 
-  /// Vào trang khi đang xem video khác: video đó phát tiếp ở khung nhỏ, video ngắn chờ người dùng bấm.
-  late bool waiting = widget.first == null && widget.seed.isEmpty && player.video != null && player.state.playing;
-  void begin() { if (!waiting) return; setState(() => waiting = false); player.setOwner('shorts'); if (ids.isNotEmpty) show(index); }
+  /// Video đang phát ở nơi khác lúc vào trang: dừng ngay, video ngắn đầu tiên thay chỗ nó. Không đóng hẳn, để điện thoại vẫn cho phát có tiếng mà không cần bấm.
+  String? _old;
   @override
   void initState() {
     super.initState();
     player.addListener(_onPlayer);
-    WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted && !waiting) player.setOwner('shorts'); });
+    WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) player.setOwner('shorts'); });
     for (final v in widget.seed) { ids.add(v.id); if (v.youtube) yt[v.id] = v; }
     final first = widget.first;
     if (first != null && !ids.contains(first)) {
@@ -47,15 +46,14 @@ class _ShortsPageState extends State<ShortsPage> {
       if (RegExp(r'^[\w-]{11}$').hasMatch(first)) yt[first] = Video.of({'source': 'youtube', 'id': first, 'kind': 'short', 'title': 'Video ngắn YouTube', 'url': 'https://www.youtube.com/watch?v=$first', 'channel': {'id': '', 'name': 'YouTube'}});
     }
     final playing = player.video; // video đang phát ở nơi khác không chạy tiếp phía sau trang này
-    if (!waiting && playing != null && !ids.contains(playing.id)) Future.microtask(() { if (player.isCurrent(playing.id)) player.close(); });
+    if (playing != null && !ids.contains(playing.id)) { _old = playing.id; if (player.state.playing) Future.microtask(() { if (player.isCurrent(playing.id)) player.engine.floating ? player.close() : player.engine.pause(); }); }
     if (_fixed) { _ownDone = done = true; loading = false; index = ids.indexOf(widget.first ?? ids.first); WidgetsBinding.instance.addPostFrameCallback((_) => show(index)); } else { more(); } // mở từ kết quả tìm: chỉ lướt trong kết quả đó
   }
   @override
-  void dispose() { player.removeListener(_onPlayer); pages.dispose(); focus.dispose(); final p = player.video, mine = p != null && ids.contains(p.id); Future.microtask(() { if (mine && player.isCurrent(p.id) && !player.state.playing) player.close(); if (player.owner == 'shorts') player.setOwner(null); }); super.dispose(); }
+  void dispose() { player.removeListener(_onPlayer); pages.dispose(); focus.dispose(); final p = player.video, mine = p != null && (ids.contains(p.id) || p.id == _old); Future.microtask(() { if (mine && player.isCurrent(p.id) && !player.state.playing) player.close(); if (player.owner == 'shorts') player.setOwner(null); }); super.dispose(); }
 
   bool _armed = false;
   void _onPlayer() {
-    if (waiting) return;
     if (index >= ids.length || !player.isCurrent(ids[index])) { _armed = false; return; }
     if (player.state.playing) _armed = true;
     if (_armed && player.state.ended) { _armed = false; _ended(); }
@@ -109,7 +107,7 @@ class _ShortsPageState extends State<ShortsPage> {
     final id = ids[i];
     if (yt.containsKey(id)) {
       setState(() {});
-      if (waiting) {} else if (!canEmbed) { player.close(); } else if (!player.isCurrent(id)) { resolveVideo(yt[id]!).then((d) { if (mounted && index == i && ids[i] == id) player.open(d, resume: false); }); }
+      if (!canEmbed) { player.close(); } else if (!player.isCurrent(id)) { resolveVideo(yt[id]!).then((d) { if (mounted && index == i && ids[i] == id) player.open(d, resume: false); }); }
       _relate(id);
       if (!done && !loading && error == null && i >= ids.length - 3) more();
       return;
@@ -117,7 +115,7 @@ class _ShortsPageState extends State<ShortsPage> {
     try { details[id] ??= VideoDetail.of(await api.get('/videos/$id')); } catch (e) { if (mounted) toast(context, '$e'); return; }
     if (!mounted || index != i) return;
     setState(() {});
-    if (!waiting && !player.isCurrent(id)) await player.open(details[id]!, loop: !autoNext.value, resume: false);
+    if (!player.isCurrent(id)) await player.open(details[id]!, loop: !autoNext.value, resume: false);
     _relate(id);
     if (!done && !loading && error == null && i >= ids.length - 3) more();
   }
@@ -129,11 +127,11 @@ class _ShortsPageState extends State<ShortsPage> {
     if (ids.isEmpty) return loading ? const Center(child: CircularProgressIndicator()) : error != null ? Message(Icons.cloud_off, '$error', action: 'Thử lại', onAction: more) : Message(Icons.smartphone, 'Chưa có video ngắn nào.\nTải lên một video dọc dài tối đa 3 phút để bắt đầu.', action: 'Tải video lên', onAction: () => context.push('/upload'));
     return Focus(focusNode: focus, autofocus: true, onKeyEvent: (_, e) {
       if (e is KeyUpEvent) return KeyEventResult.ignored;
-      if (e.logicalKey == LogicalKeyboardKey.arrowDown) { step(1); } else if (e.logicalKey == LogicalKeyboardKey.arrowUp) { step(-1); } else if (e.logicalKey == LogicalKeyboardKey.space) { waiting ? begin() : player.toggle(); } else if (e.logicalKey == LogicalKeyboardKey.keyM) { player.toggleMute(); } else { return KeyEventResult.ignored; }
+      if (e.logicalKey == LogicalKeyboardKey.arrowDown) { step(1); } else if (e.logicalKey == LogicalKeyboardKey.arrowUp) { step(-1); } else if (e.logicalKey == LogicalKeyboardKey.space) { player.toggle(); } else if (e.logicalKey == LogicalKeyboardKey.keyM) { player.toggleMute(); } else { return KeyEventResult.ignored; }
       return KeyEventResult.handled;
     }, child: Stack(children: [
       PageView.builder(controller: pages, scrollDirection: Axis.vertical, itemCount: ids.length, onPageChanged: (i) { error = null; show(i); }, // lỗi tải thêm được thử lại ở lần chuyển video sau
-        itemBuilder: (_, i) => yt[ids[i]] != null ? _YouTubeShort(yt[ids[i]]!, key: ValueKey(ids[i]), active: i == index, step: step, onStart: waiting ? begin : null) : _Short(details[ids[i]], active: i == index, onStart: waiting ? begin : null)),
+        itemBuilder: (_, i) => yt[ids[i]] != null ? _YouTubeShort(yt[ids[i]]!, key: ValueKey(ids[i]), active: i == index, step: step) : _Short(details[ids[i]], active: i == index)),
       if (MediaQuery.sizeOf(context).width >= 700) Positioned(right: 24, top: 0, bottom: 0, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         IconButton.filledTonal(tooltip: 'Video trước', onPressed: () => step(-1), icon: const Icon(Icons.arrow_upward)), const SizedBox(height: 12), IconButton.filledTonal(tooltip: 'Video tiếp theo', onPressed: () => step(1), icon: const Icon(Icons.arrow_downward)),
       ])),
@@ -143,8 +141,7 @@ class _ShortsPageState extends State<ShortsPage> {
 }
 
 class _Short extends StatefulWidget {
-  const _Short(this.v, {required this.active, this.onStart});
-  final VoidCallback? onStart;
+  const _Short(this.v, {required this.active});
   final VideoDetail? v;
   final bool active;
   @override
@@ -157,11 +154,11 @@ class _ShortState extends State<_Short> {
     final v = widget.v;
     Widget act(IconData i, String l, VoidCallback f, {String? text}) => Column(children: [IconButton(tooltip: l, onPressed: f, style: IconButton.styleFrom(backgroundColor: Colors.black54), icon: Icon(i, color: Colors.white)), if (text != null) Text(text, style: const TextStyle(color: Colors.white, fontSize: 12)), const SizedBox(height: 8)]);
     return Center(child: Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: AspectRatio(aspectRatio: 9 / 16, child: ClipRRect(borderRadius: BorderRadius.circular(14), child: ColoredBox(color: Colors.black, child: v == null ? const Center(child: CircularProgressIndicator()) : ListenableBuilder(listenable: player, builder: (context, _) {
-      final start = widget.onStart, live = start == null && widget.active && player.isCurrent(v.id) && !player.pip;
+      final live = widget.active && player.isCurrent(v.id) && !player.pip;
       return Stack(fit: StackFit.expand, children: [
         if (live) player.engine.view(BoxFit.cover) else if (v.thumb != null) Image.network(v.thumb!, fit: BoxFit.cover, excludeFromSemantics: true),
-        Positioned.fill(child: Semantics(button: true, label: start != null ? 'Phát video ngắn này' : player.state.playing ? 'Tạm dừng' : 'Phát', child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: start ?? player.toggle))),
-        if (start != null || live && !player.state.playing && !player.state.buffering) const IgnorePointer(child: Center(child: Icon(Icons.play_arrow, size: 72, color: Colors.white70))),
+        Positioned.fill(child: Semantics(button: true, label: player.state.playing ? 'Tạm dừng' : 'Phát', child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: player.toggle))),
+        if (live && !player.state.playing && !player.state.buffering) const IgnorePointer(child: Center(child: Icon(Icons.play_arrow, size: 72, color: Colors.white70))),
         const Positioned(left: 0, right: 0, bottom: 0, height: 180, child: IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [Colors.black87, Colors.transparent]))))),
         Positioned(left: 14, right: 70, bottom: 16, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [InkWell(onTap: () => context.push('/channel/${v.channel.id}'), child: Text(v.channel.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700))), FollowButton(v.channel)]),
@@ -183,8 +180,7 @@ class _ShortState extends State<_Short> {
 /// Video ngắn YouTube trong trình phát chính thức. Không đặt gì đè lên trình phát (điều khoản của YouTube),
 /// nên tên, nguồn và nút chuyển video nằm ở dải bên dưới; vuốt trên dải đó cũng chuyển video.
 class _YouTubeShort extends StatefulWidget {
-  const _YouTubeShort(this.v, {super.key, required this.active, required this.step, this.onStart});
-  final VoidCallback? onStart;
+  const _YouTubeShort(this.v, {super.key, required this.active, required this.step});
   final Video v;
   final bool active;
   final void Function(int) step;
@@ -198,7 +194,7 @@ class _YouTubeShortState extends State<_YouTubeShort> {
     final v = widget.v, muted = Theme.of(context).colorScheme.onSurfaceVariant, phone = MediaQuery.sizeOf(context).width < 700;
     final url = v.url ?? 'https://www.youtube.com/watch?v=${v.id}';
     return ListenableBuilder(listenable: player, builder: (context, _) {
-    final start = widget.onStart, live = start == null && widget.active && player.isCurrent(v.id), d = live ? player.video : null, failed = live && player.state.error != null;
+    final live = widget.active && player.isCurrent(v.id), d = live ? player.video : null, failed = live && player.state.error != null;
     return Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Column(children: [
       Expanded(child: Center(child: AspectRatio(aspectRatio: 9 / 16, child: ColoredBox(color: Colors.black, child: live && !failed
           ? const StageAnchor()
@@ -206,7 +202,6 @@ class _YouTubeShortState extends State<_YouTubeShort> {
               ? Center(child: Column(mainAxisSize: MainAxisSize.min, spacing: 12, children: [Text(failed ? 'YouTube không cho phát video này ở đây.' : 'Bản Windows mở video YouTube ở bên ngoài.', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white)), FilledButton.icon(onPressed: () => openYouTube(url), icon: const Icon(Icons.open_in_new), label: const Text('Mở trên YouTube'))]))
               : Stack(fit: StackFit.expand, children: [
                   if (v.thumb != null) Image.network(v.thumb!, fit: BoxFit.contain, webHtmlElementStrategy: WebHtmlElementStrategy.fallback, errorBuilder: (_, _, _) => const SizedBox(), excludeFromSemantics: true),
-                  if (start != null) Center(child: IconButton.filled(tooltip: 'Phát video ngắn này', iconSize: 48, onPressed: start, icon: const Icon(Icons.play_arrow))),
                 ]))))),
       ConstrainedBox(constraints: const BoxConstraints(maxWidth: 480), child: ColoredBox(color: Colors.transparent, child: Padding(padding: const EdgeInsets.fromLTRB(12, 8, 4, 0), child: Row(children: [
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

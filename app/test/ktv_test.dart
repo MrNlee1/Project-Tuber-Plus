@@ -70,8 +70,8 @@ void main() {
     expect(find.text('Phát bằng trình phát chính thức, có thể có quảng cáo của YouTube'), findsOneWidget);
     await finish(t);
   });
-  testWidgets('đang xem video mà sang Karaoke hay Video ngắn: không ngắt, có khung nhỏ; chọn bài mới đổi', (t) async {
-    for (final to in ['/ktv', '/shorts']) {
+  testWidgets('đang xem video mà sang Karaoke: không ngắt, có khung nhỏ; chọn bài mới đổi', (t) async {
+    for (final to in ['/ktv']) {
       await start(t, '/watch/v1', sizes['desktop 1366']!, login: false);
       engine.emit(pos: 9);
       final id = player.session;

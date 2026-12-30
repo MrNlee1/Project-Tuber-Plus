@@ -6,6 +6,7 @@ import '../models.dart';
 import '../up_next.dart';
 import 'local.dart';
 import 'now.dart';
+import 'swipe_down.dart';
 import 'widgets.dart';
 
 /// Chế độ rạp chiếu phim: khung hình rộng hết trang, phần còn lại nằm dưới. Nhớ cho lần sau trên máy này.
@@ -30,11 +31,12 @@ class _PlayLayoutState extends State<PlayLayout> {
   Widget build(BuildContext context) => ValueListenableBuilder(valueListenable: theater, builder: (context, cinema, _) => LayoutBuilder(builder: (context, b) {
         final frame = KeyedSubtree(key: _key, child: widget.frame), bar = widget.bar, info = widget.info, related = widget.related;
         if (b.maxWidth < 1000) {
-          return Column(children: [
-            ConstrainedBox(constraints: BoxConstraints(maxHeight: b.maxHeight * .6), child: frame),
-            ?bar,
-            Expanded(child: ListView(padding: const EdgeInsets.all(12), children: [info, const SizedBox(height: 16), const MixPanel(maxHeight: 380), related])),
+          final page = Column(children: [
+            ConstrainedBox(constraints: BoxConstraints(maxHeight: b.maxHeight * .6), child: SwipeArea(child: frame)),
+            if (bar != null) SwipeArea(child: bar),
+            Expanded(child: ListView(physics: const ClampingScrollPhysics(parent: AlwaysScrollableScrollPhysics()), padding: const EdgeInsets.all(12), children: [info, const SizedBox(height: 16), const MixPanel(maxHeight: 380), related])),
           ]);
+          return b.maxWidth < 700 ? SwipeDown(child: page) : page;
         }
         final extra = bar == null ? 0.0 : 76.0, side = (b.maxWidth * .28).clamp(340.0, 440.0);
         if (cinema) {

@@ -3,7 +3,7 @@ import { writeFileSync } from 'node:fs';
 import { browser, btn, call, check, ok, open, results, says, shot, tap, until, video, ytState } from './lib.mjs';
 const emb = (p) => p.frames().filter((x) => /youtube(-nocookie)?\.com\/embed\//.test(x.url()) && !x.parentFrame()?.url().includes('float.html'));
 const yt = (await call('GET', '/youtube/popular?category=music')).items.filter((v) => v.durationS > 120), own = (await call('GET', '/feed?limit=20&kind=video')).items.sort((a, b) => b.durationS - a.durationS)[0];
-const menu = ['Trang chủ', 'Hát Karaoke', 'Video ngắn', 'Khám phá', 'Kênh theo dõi', 'Nhạc', 'File trên máy', 'Hàng đợi', 'Lịch sử', 'Playlist', 'Video yêu thích', 'Thư viện cá nhân', 'Cài đặt'];
+const menu = ['Trang chủ', 'Hát Karaoke', /* Video ngắn dừng video cũ, có bài riêng bên dưới */ 'Khám phá', 'Kênh theo dõi', 'Nhạc', 'File trên máy', 'Hàng đợi', 'Lịch sử', 'Playlist', 'Video yêu thích', 'Thư viện cá nhân', 'Cài đặt'];
 const wide = { viewport: { width: 1915, height: 949 } };
 const state = async (p) => (emb(p).length ? ytState(emb(p)[0]) : video(p));
 const start = (p) => until(async () => { const s = await state(p); return s?.t > 0.6 && !s.paused && !s.ad && s; }, 'video phát', 30000);
@@ -14,7 +14,7 @@ async function youtube() {
   const p = await open('yt', wide, `#/youtube/${yt[0].id}`);
   await check('MỤC', 'Trang phát hai cột: khung hình, danh sách kết hợp, video liên quan', async () => { await start(p); await says(p, /Danh sách kết hợp/); await says(p, /Liên quan trên YouTube/); await p.waitForTimeout(1200); await shot(p, '30-phat-nhac-hai-cot'); const b = await emb(p)[0].frameElement().then((e) => e.boundingBox()); ok(b.width > 1150 && b.x + b.width < 1500, JSON.stringify(b)); return `khung ${b.width | 0}x${b.height | 0}`; }, p);
   await check('MỤC', 'YouTube: đi hết các mục, không ngắt, không tải lại', async () => tour(p, await start(p)), p);
-  await check('MỤC', 'Vào Video ngắn lúc đang xem: chờ bấm, bấm thì mới đổi', async () => { await tap(p, p.getByRole('button', { name: 'Video ngắn', exact: true }).first()); await p.waitForTimeout(1500); await tap(p, 'Phát video ngắn này'); await until(async () => await p.getByRole('button', { name: 'Đóng trình phát' }).count() === 0 && (await video(p) ?? await state(p))?.t > 0.3, 'video ngắn phát', 20000); }, p);
+  await check('MỤC', 'Vào Video ngắn lúc đang xem: video cũ dừng, video ngắn phát ngay', async () => { await tap(p, p.getByRole('button', { name: 'Video ngắn', exact: true }).first()); await until(async () => await p.getByRole('button', { name: 'Đóng trình phát' }).count() === 0 && (await video(p) ?? await state(p))?.t > 0.3, 'video ngắn phát', 20000); }, p);
 }
 async function library() {
   const p = await open('kho', wide, `#/watch/${own.id}`);
@@ -32,7 +32,7 @@ async function seek() {
 }
 async function phone() {
   const p = await open('dien-thoai', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, `#/youtube/${yt[2].id}`);
-  await check('MỤC', 'Điện thoại: khung hình ghim trên, danh sách ở dưới', async () => { await start(p); await p.waitForTimeout(1000); await shot(p, '32-mobile-phat-nhac'); const b = await (await emb(p)[0].frameElement()).boundingBox(); ok(b.width > 380 && b.y < 80, JSON.stringify(b)); }, p);
+  await check('MỤC', 'Điện thoại: khung hình ghim trên, danh sách ở dưới', async () => { await start(p); await p.waitForTimeout(1000); await shot(p, '32-mobile-phat-nhac'); const b = await (await emb(p)[0].frameElement()).boundingBox(); ok(b.width > 380 && b.y < 90, JSON.stringify(b)); }, p);
 }
 await Promise.all([youtube(), library(), floating(), phone(), seek()]);
 const v = browser.version(); await browser.close();

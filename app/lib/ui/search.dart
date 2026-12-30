@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../app_state.dart';
 import '../models.dart';
+import 'voice_button.dart';
 import 'widgets.dart';
 
 /// Từ khóa đã tìm, chỉ lưu trên thiết bị này.
@@ -43,7 +44,7 @@ class _SearchPageState extends State<SearchPage> {
   Widget build(BuildContext context) {
     final phone = MediaQuery.sizeOf(context).width < 700, q = widget.q, what = shorts ? 'video ngắn' : music ? 'bài hát' : 'video';
     return Column(children: [
-      if (phone || shorts || music) Padding(padding: const EdgeInsets.fromLTRB(12, 4, 12, 0), child: TextField(controller: text, autofocus: q.isEmpty, textInputAction: TextInputAction.search, decoration: InputDecoration(hintText: shorts ? 'Tìm video ngắn' : music ? 'Tìm nhạc' : 'Tìm kiếm', prefixIcon: const Icon(Icons.search)), onSubmitted: go)),
+      if (phone || shorts || music) Padding(padding: const EdgeInsets.fromLTRB(12, 4, 12, 0), child: TextField(controller: text, autofocus: q.isEmpty, textInputAction: TextInputAction.search, decoration: InputDecoration(hintText: shorts ? 'Tìm video ngắn' : music ? 'Tìm nhạc' : 'Tìm kiếm', prefixIcon: const Icon(Icons.search), suffixIcon: VoiceButton((t) { text.text = t; go(t); })), onSubmitted: go)),
       SizedBox(height: 52, child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), children: [
         for (final (k, l) in const [('video', 'Video'), ('short', 'Video ngắn'), ('music', 'Nhạc')]) Padding(padding: const EdgeInsets.only(right: 8), child: ChoiceChip(label: Text(l), selected: widget.kind == k, onSelected: (_) => context.replace(_path(text.text.trim(), k)))),
         if (q.isNotEmpty) ...[

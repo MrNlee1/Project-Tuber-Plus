@@ -1,11 +1,11 @@
 Edge 159.0.4402.78
+ĐẠT  Điện thoại: khung hình ghim trên, danh sách ở dưới
 ĐẠT  YouTube: kéo thanh thời gian ở trang Đang phát thì tua thật, kể cả đoạn chưa tải — 1 → 265/377 s
 ĐẠT  Trang phát hai cột: khung hình, danh sách kết hợp, video liên quan — khung 1195x672
-ĐẠT  Điện thoại: khung hình ghim trên, danh sách ở dưới
-ĐẠT  YouTube: mở cửa sổ nổi, trình phát trong trang dừng, chỉ một nơi phát — từ 0.7 s
-ĐẠT  Video trong kho: đi hết các mục, không ngắt — 13 mục, 0.7 → 10.6 s
-ĐẠT  Video trong kho: sang tab trình duyệt khác vẫn phát — 10.6 → 13.1 s
-ĐẠT  YouTube: đi hết các mục, không ngắt, không tải lại — 13 mục, 2.7 → 12.3 s
-ĐẠT  Đóng cửa sổ: trang phát tiếp đúng chỗ — 12.2 → 12.2 s
-ĐẠT  Vào Video ngắn lúc đang xem: chờ bấm, bấm thì mới đổi
+ĐẠT  YouTube: mở cửa sổ nổi, trình phát trong trang dừng, chỉ một nơi phát — từ 0.8 s
+ĐẠT  Video trong kho: đi hết các mục, không ngắt — 12 mục, 0.7 → 9.6 s
+ĐẠT  Video trong kho: sang tab trình duyệt khác vẫn phát — 9.6 → 12.1 s
+ĐẠT  YouTube: đi hết các mục, không ngắt, không tải lại — 12 mục, 2.3 → 11.1 s
+ĐẠT  Vào Video ngắn lúc đang xem: video cũ dừng, video ngắn phát ngay
+ĐẠT  Đóng cửa sổ: trang phát tiếp đúng chỗ — 11.9 → 11.7 s
 Tổng: 9/9 đạt

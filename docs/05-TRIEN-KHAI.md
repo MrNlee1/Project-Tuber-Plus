@@ -24,7 +24,8 @@
 1. Build sau mỗi lần sửa mã: `.\deploy\build-chia-se.ps1`. Kiểm tại máy: `node deploy/chia-se.mjs --thu`.
 2. Cài Tailscale, đăng nhập (gói cá nhân miễn phí).
 3. Chạy `node deploy/chia-se.mjs`. Lần đầu nó in một trang của Tailscale để bạn cho phép Funnel. Xong nó in link có mã và địa chỉ máy chủ.
-4. Tắt chương trình là link ngừng. Xóa `backend/.data/ma-chia-se.txt` để đổi mã.
+4. File cài Android cho người thân: `.\deploy\build-android-chia-se.ps1 https://<địa chỉ máy chủ>`. File mang sẵn mã, nằm ở `backend/.data/TuBer-Plus.apk`, tải tại `<địa chỉ>/TuBer-Plus.apk`. Đổi mã thì phải dựng lại.
+5. Tắt chương trình là link ngừng. Xóa `backend/.data/ma-chia-se.txt` để đổi mã.
 
 Người có link dùng chung dữ liệu với máy này: thấy video công khai, đăng ký tài khoản, tải video lên. Đừng đăng link nơi công cộng. Đường hầm tạm của Cloudflare (`--cloudflare`) đã thử ngày 30/12/2026: tên miền được cấp nhưng không có trong DNS, nên không dùng được.
 
