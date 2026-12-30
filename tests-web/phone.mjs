@@ -54,6 +54,15 @@ async function hide() {
 }
 async function install() {
   if (process.env.NGOAI) return;
+  await check('iPHONE', 'Không mất mã: địa chỉ giữ mã, chép sang trình duyệt khác vẫn vào, manifest không cookie vẫn có mã, nhập mã bằng tay', async () => {
+    const ip = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.0 Mobile/15E148 Safari/604.1' };
+    const clean = async () => { const c = await browser.newContext(ip); await c.clearCookies(); return c.newPage(); }, ready = (p) => p.waitForSelector('flt-semantics-placeholder', { state: 'attached', timeout: 30000 });
+    const a = await clean(); await a.goto(`${WEB}/?ma=${process.env.MA}`); await ready(a); await a.waitForTimeout(1000); ok(a.url().includes(`ma=${process.env.MA}`), 'địa chỉ mất mã');
+    const b = await clean(); await b.goto(a.url()); await ready(b);
+    const m = await fetch(new URL(await a.getAttribute('link[rel=manifest]', 'href'), WEB)); ok((await m.json()).start_url.includes(process.env.MA), 'manifest thiếu mã');
+    const c = await clean(); ok((await c.goto(WEB).catch(() => null))?.status() !== 200, 'vào được khi thiếu mã'); await shot(c, '62-dt-nhap-ma'); await c.getByLabel('Mã').fill(process.env.MA); await c.getByRole('button', { name: 'Vào' }).click(); await ready(c);
+    await c.goto(WEB); ok(c.url().includes('ma='), 'mở lại địa chỉ trần không gắn lại mã');
+  });
   await check('CÀI', 'Trình duyệt chấp nhận là ứng dụng cài được; địa chỉ mở mang mã; biểu tượng tải được', async () => { const p = await open('cai', phone), cdp = await p.context().newCDPSession(p); await p.waitForTimeout(1500); const e = (await cdp.send('Page.getInstallabilityErrors')).installabilityErrors.map((x) => x.errorId).filter((x) => x !== 'in-incognito'); ok(!e.length, `lỗi cài: ${e}`); const m = await cdp.send('Page.getAppManifest'); ok(!m.errors.length && JSON.parse(m.data).start_url === `/?ma=${process.env.MA}`, 'manifest'); ok((await fetch(`${WEB}/icons/Icon-512.png`)).status === 200, 'biểu tượng'); const out = await (await fetch(`${WEB}/manifest.json`)).text(); ok(!out.includes(process.env.MA), 'lộ mã cho người chưa vào cửa'); ok((await fetch(`${WEB}/TuBer-Plus.apk`)).status === 403, 'APK phải cần mã'); await says(p, /Dùng như một ứng dụng|Cài ứng dụng/); await touch(p, 'Cài ứng dụng'); await p.waitForTimeout(700); await shot(p, '61-dt-cai-ung-dung'); });
 }
 await Promise.all([door(), watch(), member(), voice(), hide(), install()]);

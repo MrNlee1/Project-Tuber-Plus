@@ -39,18 +39,23 @@ createServer((q, r) => {
   const ma = u.searchParams.get('ma'), cookie = /(?:^|; )ve=([0-9a-f]{64})/.exec(q.headers.cookie ?? '')?.[1], sent = q.headers['x-ma'];
   const media = u.pathname.startsWith('/api/media/') && /^(GET|HEAD)$/.test(q.method); // địa chỉ video, ảnh đã có chữ ký riêng do máy chủ kiểm
   // Điện thoại mở app từ màn hình chính bằng địa chỉ trong manifest: iPhone không mang cookie của Safari sang, nên địa chỉ đó kèm mã. Chỉ người đã qua cửa mới nhận được.
-  const inside = cookie && same(cookie, pass);
+  const right = ma && same(ma, code), inside = right || cookie && same(cookie, pass);
   if (u.pathname === '/manifest.json') {
     const m = JSON.parse(readFileSync(join(web, 'manifest.json'), 'utf8')); if (inside) m.start_url = `/?ma=${code}`;
     r.writeHead(200, { 'content-type': 'application/manifest+json; charset=utf-8', 'cache-control': 'private, no-store' }); return r.end(JSON.stringify(m));
   }
   const icon = /^\/(favicon\.png|icons\/[\w-]+\.png)$/.test(u.pathname); // hệ điều hành tự tải biểu tượng, không gửi cookie
-  if (inside && !isApi && u.pathname === '/' && ma && same(ma, code)) { r.setHeader('set-cookie', enter); r.writeHead(302, { location: '/' }); return r.end(); }
+  // Địa chỉ luôn giữ mã: mở từ Zalo rồi chuyển sang Safari, chép lại địa chỉ, hay thêm vào màn hình chính đều không mất mã.
+  if (inside && (u.pathname === '/' || u.pathname === '/index.html') && /^(GET|HEAD)$/.test(q.method)) {
+    r.setHeader('set-cookie', enter); r.setHeader('cache-control', 'private, no-store');
+    if (!right) { r.writeHead(302, { location: `/?ma=${code}` }); return r.end(); }
+    r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    return r.end(readFileSync(join(web, 'index.html'), 'utf8').replace('href="manifest.json"', `href="manifest.json?ma=${code}"`));
+  }
   if (!inside && !icon && !(isApi && (media || sent && same(String(sent), code)))) {
-    if (!isApi && ma && same(ma, code)) { r.setHeader('set-cookie', enter); r.writeHead(302, { location: '/' }); return r.end(); }
     if (isApi) { r.writeHead(403, { ...cors, 'content-type': 'application/json; charset=utf-8' }); return r.end(JSON.stringify({ message: 'Hãy mở đúng link đầy đủ mà bạn nhận được' })); }
-    r.writeHead(403, { 'content-type': 'text/html; charset=utf-8' });
-    return r.end('<!DOCTYPE html><meta name="viewport" content="width=device-width"><body style="font:17px sans-serif;padding:32px;background:#0e1012;color:#fff">Link này cần mã. Hãy mở đúng link đầy đủ mà bạn nhận được.');
+    r.writeHead(403, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+    return r.end(`<!DOCTYPE html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>TuBer Plus</title><body style="font:17px/1.5 sans-serif;padding:32px 24px;max-width:420px;margin:auto;background:#0e1012;color:#fff"><h1 style="font-size:22px">${ma ? 'Mã chưa đúng' : 'Nhập mã để vào'}</h1><p>Mở đúng link đầy đủ mà bạn nhận được, hoặc nhập phần mã đứng sau chữ <b>ma=</b> trong link.</p><form action="/"><input name="ma" aria-label="Mã" required autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" style="font-size:18px;padding:12px;width:100%;box-sizing:border-box;border-radius:8px;border:1px solid #566168;background:#171a1d;color:#fff"><button style="margin-top:14px;font-size:17px;padding:12px 28px;border:0;border-radius:24px;background:#19c6b0;color:#00201c;font-weight:700">Vào</button></form></html>`);
   }
   if (isApi) {
     const headers = { ...q.headers, host: `127.0.0.1:${API}`, 'x-forwarded-for': ip }; for (const h of ['cookie', 'origin', 'x-ma']) delete headers[h];
